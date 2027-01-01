@@ -625,6 +625,7 @@ class ToolHandlerModel:
                 return None
         # Until the call reports what it cost, the hold itself is what it cost: a measured amount only ever lowers the charge.
         actual, measured, outcome_word = self._reserve, False, "UNKNOWN"
+        keep_hold = False
         started = time.monotonic()
         tokens: Mapping[str, Any] = {}
         try:
@@ -649,6 +650,18 @@ class ToolHandlerModel:
                 if getattr(outcome_tool, "status", "FAILED") == "REFUSED":
                     # A refusal dispatched nothing.
                     actual, measured, outcome_word = 0, True, "REFUSED"
+                    if getattr(outcome_tool, "error_code", None) == "binding_conflict":
+                        # This call dispatched nothing, but the key already belongs to an earlier execution, and a replay shares that
+                        # execution's reservation (one per relationship and turn). Releasing it at zero could free a hold whose original
+                        # call used the model, so the hold is neither released nor settled. It stays until reconciled: the wallet ledger
+                        # expires only unspent lot value and counts RESERVED and UNKNOWN holds in the balance, and nothing marks or
+                        # sweeps a trial wallet reservation, so this is a held exposure with a logged, queryable reference, not recovery.
+                        keep_hold, measured, outcome_word = True, False, "REFUSED_HOLD_KEPT"
+                        logger.warning(
+                            "Reservation %s kept held after a conflicting replay: reconcile it against the original execution. "
+                            "No automatic recovery releases a trial wallet hold (RESERVED and UNKNOWN both reduce the balance).",
+                            reservation.reservation_id if reservation is not None else "",
+                        )
                 if getattr(outcome_tool, "error_code", None) in ("model_unavailable", "outcome_unknown"):
                     raise TimeoutError
                 return None
@@ -688,7 +701,7 @@ class ToolHandlerModel:
                 outcome=outcome_word,
                 reservation_id=reservation.reservation_id if reservation is not None else "",
             )
-            if reservation is not None:
+            if reservation is not None and not keep_hold:
                 self._spend.release(reservation, actual)
 
 

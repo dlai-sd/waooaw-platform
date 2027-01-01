@@ -204,6 +204,11 @@ def conversation_service_key(conversation_id: UUID, binding: ConversationService
     return uuid5(NAMESPACE_URL, f"waooaw:conversation-service:{conversation_id}:{binding.turn_id}:{binding.purpose}")
 
 
+class GenerationIdempotencyBindingConflict(ValueError):  # noqa: N818 - named for the wire code it becomes, like its sibling codes
+    """The idempotency key already belongs to a different request or execution. Raised only by the durable lookup and claim, which run
+    before `begin_dispatch`, so a call that raises it has dispatched nothing; every other ValueError keeps the broader code."""
+
+
 class GenerationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
     schema_version: Literal["1.0"] = Field(alias="schemaVersion")
@@ -938,6 +943,9 @@ async def _execute(
         return JSONResponse({"code": "GENERATION_UNAUTHORIZED"}, status_code=401)
     except EmploymentDispatchStoppedError:
         return JSONResponse({"code": "GENERATION_STOPPED"}, status_code=423)
+    except GenerationIdempotencyBindingConflict as error:
+        logger.warning("Generation idempotency binding conflict before dispatch: %s", error)
+        return JSONResponse({"code": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"}, status_code=409)
     except ValueError as error:
         logger.warning("Generation source or read authority conflicts: %s", error)
         return JSONResponse({"code": "GENERATION_BINDING_CONFLICT"}, status_code=409)

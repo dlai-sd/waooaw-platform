@@ -187,6 +187,22 @@ Each requirement below is one defect group. Fixes are proposals for Founder auth
 | R009 | Closed, not reproduced | The switch view returns the runtime override whenever one exists (`FounderSwitchService.ViewAsync`, screen shows `effectiveValue`). The database holds ON for planner, spend, model pass and native UI since 19 and 20 December, so the screen could not have shown OFF for them in this environment. The most likely explanations are that the report was read in another environment or before those dates; I can't sign in as the Founder to confirm. No code change is justified by this evidence. Business Platform restarts are tracked in #795 with the cause still unknown |
 | R010 | Server dependency check built; amounts setting withdrawn | New hard need `trial_ceiling_amounts` with a test (protective only). The Founder decided (31 Dec 2026) that the daily-limit amounts and a Founder setting for them are **not required**: the 14-day trial is a marketing term and customer and WAOOAW can complete the experience in about ten minutes. `AcquisitionContinuation` already shows a queued message on a 202 |
 
+### 4.1 Verdicts recorded before merge (1 January 2027)
+Three classes only: **Verified** (observed live on Demo or proven by the stated test), **Pending deployment** (built and in the PR; it reaches Demo only through the formal release), **Pending implementation** (not built here; carried by WC-236). No item is left open without one of these.
+| Requirement | Verdict | Basis |
+|---|---|---|
+| R001 | Verified | Live 409 with the named next step on hire `740a2ea7`, 0 paise. Independent Dot retest pending (#796) |
+| R002 | Verified | Live: an activated hire opens at `/native`. Dot retest pending (#797) |
+| R003 | Verified through R001 and R004 guidance | Closed by RCA correction |
+| R004 | Guidance: Verified live. Advisory conversation: Pending implementation (WC-236) | "What happens next" card seen live; the conversation is not built |
+| R005 | Verified (composed reply, about 7 paise each); settlement hardening Pending deployment | Live advice answered, a guarantee request refused, replies varied. The refusal-hold correction (`REFUSED_HOLD_KEPT`) is in the PR only |
+| R006 | Pending deployment | The wording lives in the DMA image, which is not swapped live |
+| R007 | Pending deployment | Unit regression passes; the DMA image carries the fix |
+| R008 | Web part Pending deployment; billing wiring Pending deployment | Root cause verified live (billing 403 without `X-Ops-Token`); Terraform wiring applies only through `deploy.yaml` (#801) |
+| R009 | Verified (not reproduced) | Database and screen logic agree; no defect shown |
+| R010 | Verified at unit level; Founder screen check Pending deployment | `FounderSwitchApiTests` pass |
+| R011 | Comparison recorded; F5 (WhatsApp wording) Pending implementation (WC-236) | F1 and F3 applied |
+
 ## Authority And Scope
 
 **Authorised behaviour once admitted:** the changes in R001 to R010, each only after the Founder's written authorisation for that requirement.

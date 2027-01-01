@@ -115,24 +115,22 @@ def test_a_promise_or_personal_data_in_a_composed_reply_is_refused_by_the_declar
     assert not violates_declared_guards("A lunch-hour offer is one suggestion to try. Who are your customers?", guards)
 
 
-def test_a_generation_refused_for_a_binding_conflict_settles_nothing() -> None:
+def _generate_answer(response):
     import asyncio
 
-    import httpx
-    from test_wc220_trial_eyes_and_pass import RELATIONSHIP, context, scope_with_turn
-    from tool_handlers.inference import REASON_CODES
+    from test_wc220_trial_eyes_and_pass import context, scope_with_turn
     from trial_model_pass import PassGrant, TrialPassGeneration, use_grant
 
     class Gateway:
         async def generate(self, trusted, key, payload):
-            return httpx.Response(409, json={"code": "GENERATION_BINDING_CONFLICT"})
+            return response
 
     class Bridge:
         def call(self, coroutine):
             return asyncio.run(coroutine)
 
     grant = PassGrant(
-        RELATIONSHIP,
+        "b1f0c9a2-0000-4000-8000-0000000000a1",
         "model:r1:0:0",
         "res_1",
         70,
@@ -144,7 +142,128 @@ def test_a_generation_refused_for_a_binding_conflict_settles_nothing() -> None:
     )
     body = {"promptLayers": {"L4": "x"}, "tier": "MID", "input": {"text": "facts only", "language": "en"}}
     with use_grant(grant):
-        answer = TrialPassGeneration(Gateway(), Bridge(), scope_with_turn().turn).generate(context(), body)
-    # AI Runtime raises this before it dispatches, so it is a refusal (settled at 0), not an unknown outcome (settled at the reserve)
-    assert answer == {"state": "REFUSED", "reason": "GENERATION_BINDING_CONFLICT"}
-    assert REASON_CODES["GENERATION_BINDING_CONFLICT"] == "binding_conflict"
+        return TrialPassGeneration(Gateway(), Bridge(), scope_with_turn().turn).generate(context(), body)
+
+
+def test_only_the_proven_pre_dispatch_conflict_is_a_refusal_and_every_other_outcome_stays_unresolved() -> None:
+    import httpx
+
+    refused = {"state": "REFUSED", "reason": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"}
+    unresolved = {"state": "UNRESOLVED", "reason": "POLICY_OR_DEPENDENCY_UNAVAILABLE"}
+    # the durable lookup raised before dispatch: a refusal
+    assert _generate_answer(httpx.Response(409, json={"code": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"})) == refused
+    # the broad conflict code can follow a provider call, so it is not proof of non-dispatch
+    assert _generate_answer(httpx.Response(409, json={"code": "GENERATION_BINDING_CONFLICT"})) == unresolved
+    # a conflict with no readable code, a server error and a timeout-shaped 504 are uncertain
+    assert _generate_answer(httpx.Response(409, content=b"not json")) == unresolved
+    assert _generate_answer(httpx.Response(500, json={"code": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"})) == unresolved
+    assert _generate_answer(httpx.Response(504)) == unresolved
+    # a completed generation passes through untouched
+    done = {"state": "COMPLETED", "text": "{}", "inputTokens": 5, "outputTokens": 2}
+    assert _generate_answer(httpx.Response(200, json=done)) == done
+
+
+def _spend_and_model(outcome):
+    from test_wc220_trial_eyes_and_pass import Handler, scope_with_turn
+    from trial_planner_runtime import ToolHandlerModel
+    from trial_replay import InMemorySpendPort
+
+    class Spy(InMemorySpendPort):
+        releases = 0
+
+        def release(self, reservation, actual_paise):
+            self.releases += 1
+            super().release(reservation, actual_paise)
+
+    spend = Spy()
+    return spend, ToolHandlerModel(Handler(outcome), spend, scope_with_turn(), "demo", layer="l@1", tier="mid", reserve_paise=70)
+
+
+def _call(model) -> None:
+    from test_wc220_trial_eyes_and_pass import MODEL_CONTEXT
+
+    try:
+        model.propose(MODEL_CONTEXT)
+    except TimeoutError:
+        pass
+
+
+REFUSED_CONFLICT = SimpleNamespace(status="REFUSED", data={}, error_code="binding_conflict", cost_rupees=0.0)
+OK_CALL = SimpleNamespace(
+    status="OK", data={"text": "{}", "tokens": {"input": 1935, "output": 70}}, error_code=None, cost_rupees=0.05
+)
+
+
+def test_the_error_codes_carry_only_the_pre_dispatch_conflict_to_a_refusal() -> None:
+    from tool_handlers.inference import REASON_CODES
+
+    assert REASON_CODES["GENERATION_IDEMPOTENCY_BINDING_CONFLICT"] == "binding_conflict"
+    assert "GENERATION_BINDING_CONFLICT" not in REASON_CODES
+
+
+def test_a_completed_call_settles_on_what_it_measured() -> None:
+    # SETTLEMENT mechanics only: a reported cost of 5 paise is settled as 5. It says nothing about whether the price is right.
+    spend, model = _spend_and_model(OK_CALL)
+    _call(model)
+    assert list(spend.settled.values()) == [5]
+
+
+def test_conversation_generation_reports_no_cost_so_the_call_is_priced_from_its_tokens_at_the_configured_rates(
+    monkeypatch,
+) -> None:
+    # PRICING: AI Runtime's conversation result carries no costRupees, so the tool outcome reads 0.0 and the settlement falls to the token
+    # price. The composer's real call (1,935 in, 70 out) at the configured Demo rates is 6.5 paise, rounded up to 7 (matches the live measure).
+    tokens_only = SimpleNamespace(
+        status="OK", data={"text": "{}", "tokens": {"input": 1935, "output": 70}}, error_code=None, cost_rupees=0.0
+    )
+    monkeypatch.setenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION", "2600")
+    monkeypatch.setenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION", "21200")
+    spend, model = _spend_and_model(tokens_only)
+    _call(model)
+    assert list(spend.settled.values()) == [7]
+    # With no rate configured the price is the rates file's upper bound (92 paise for the same tokens), capped at the reserve: safe, never zero
+    monkeypatch.delenv("TRIAL_MODEL_INPUT_PAISE_PER_MILLION")
+    monkeypatch.delenv("TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION")
+    spend, model = _spend_and_model(tokens_only)
+    _call(model)
+    assert list(spend.settled.values()) == [70]
+
+
+def test_an_uncertain_outcome_keeps_the_reserve_as_a_conservative_upper_bound_and_never_settles_zero() -> None:
+    # LIMITATION, not final accounting: an unknown provider outcome settles the whole reserve because nothing measured it. That is the
+    # existing conservative fallback (an upper bound, not confirmed consumption); reconciling the real amount needs the ledger lifecycle
+    # evidence and the provider's own billing, as the incident record states.
+    for code in ("outcome_unknown", "model_unavailable"):
+        spend, model = _spend_and_model(SimpleNamespace(status="FAILED", data={}, error_code=code, cost_rupees=0.0))
+        _call(model)
+        assert list(spend.settled.values()) == [70]
+
+
+def test_a_conflict_with_no_earlier_dispatch_keeps_the_hold_and_settles_nothing() -> None:
+    spend, model = _spend_and_model(REFUSED_CONFLICT)
+    _call(model)
+    # not released at zero and not settled: billing's own expiry resolves the hold, so the exposure stays until then
+    assert spend.releases == 0 and spend.settled == {} and spend.remaining("b1f0c9a2-0000-4000-8000-0000000000a1") < spend.cap
+
+
+def test_a_conflicting_replay_never_releases_the_reservation_of_an_earlier_dispatched_execution() -> None:
+    from test_wc220_trial_eyes_and_pass import Handler
+
+    spend, original = _spend_and_model(OK_CALL)
+    _call(original)
+    settled_before, releases_before = dict(spend.settled), spend.releases
+    assert next(iter(settled_before.values())) > 0
+    # the replay carries the same turn, so it shares the original reservation; its conflict must leave it exactly as the original settled it
+    original._handler = Handler(REFUSED_CONFLICT)
+    _call(original)
+    assert spend.settled == settled_before and spend.releases == releases_before
+
+
+def test_a_conflicting_replay_while_the_original_is_still_unsettled_leaves_it_held() -> None:
+    from test_wc220_trial_eyes_and_pass import MODEL_CONTEXT, RELATIONSHIP
+
+    spend, model = _spend_and_model(REFUSED_CONFLICT)
+    # the original execution reserved this turn and has not settled yet (it may be mid-call)
+    spend.reserve(RELATIONSHIP, f"model:{MODEL_CONTEXT['runId']}:{MODEL_CONTEXT['stepIndex']}:0", 70)
+    _call(model)
+    assert spend.settled == {} and spend.releases == 0 and spend.remaining(RELATIONSHIP) == spend.cap - 70

@@ -121,8 +121,8 @@
   },
   {
    "path": "src/business-platform/Controllers/ChannelNeutralConversationController.cs",
-   "sha": "cc7e2f05d5f42f3e",
-   "lines": 1433,
+   "sha": "0bb0a72cabaa15f0",
+   "lines": 1436,
    "symbols": [
     "record RegisteredContextHintV1:16",
     "record ConversationContributionRequestV1:18",
@@ -3491,8 +3491,8 @@
   },
   {
    "path": "src/business-platform/Services/FounderSwitches/FounderSwitchService.cs",
-   "sha": "c981bd819d13ba09",
-   "lines": 369,
+   "sha": "842cf14aa0bdf127",
+   "lines": 377,
    "symbols": [
     "interface ISwitchNeedsProbe:12",
     "class UnreadableSwitchNeedsProbe:18",

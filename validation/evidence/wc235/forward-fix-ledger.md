@@ -46,7 +46,7 @@
 | DMA adapter image and admission digest | Never swapped live; the release carries the new DMA digest and its admission record together | Admission and the app digest agree; R006 wording and R007 become testable |
 | WhatsApp capability binding to the previous Business Platform digest | The release activation binds the capability to the new Business Platform digest | WhatsApp activation succeeds (it fails closed on Demo until then) |
 | Business Platform without the billing ops token | Workload module: role, secret block and `BillingEngine__OpsAuthToken` for the business-platform identity only (commit `e1b6e7ea0`); Terraform format, validate and 25 native tests pass | Hire readiness returns a hire step instead of `STATUS_UNREADABLE` (R008) |
-| Generation refused for a binding conflict settled at the reserve | `trial_model_pass.py` now refuses it at 0 (test in `test_wc235_composer.py`) | No `UNKNOWN` composer measure with 0 tokens |
+| A conflicting replay charged the full reserve | AI Runtime raises `GENERATION_IDEMPOTENCY_BINDING_CONFLICT` only before dispatch; the planner keeps the hold (no release, no settle) and logs `REFUSED_HOLD_KEPT`. Other failures stay uncertain and settle at the reserve as an upper bound. Limitation: no automatic recovery of a kept trial wallet hold (see the incident record) | No `UNKNOWN` composer measure with 0 tokens; any `REFUSED_HOLD_KEPT` line is reconciled by reservation id |
 
 ## Additional test customers
 E2 `s1231d705` (trial `1c0783af-c029-4325-8506-55e5d3fdd7aa`) was created with E1 for the capped run. E1, E2, D2 and Customers A to C are preserved. Incident: `incident-composer-reservation-2160-paise.md`.

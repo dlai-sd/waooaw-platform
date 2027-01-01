@@ -218,9 +218,11 @@ class TrialPassGeneration:
                 refused_code = response.json().get("code")
             except (ValueError, AttributeError):
                 refused_code = None
-            if refused_code == "GENERATION_BINDING_CONFLICT":
-                # AI Runtime refuses this before it resolves, reserves or dispatches: nothing was sent to a provider, so nothing is owed.
-                return {"state": "REFUSED", "reason": "GENERATION_BINDING_CONFLICT"}
+            if refused_code == "GENERATION_IDEMPOTENCY_BINDING_CONFLICT":
+                # Raised by AI Runtime's durable lookup and claim, which run before dispatch: THIS call sent nothing to a provider. The
+                # key does belong to an earlier execution, so the planner keeps the hold instead of releasing it. Every other 409, and
+                # every other failure, stays an unknown outcome and settles at the reserve.
+                return {"state": "REFUSED", "reason": "GENERATION_IDEMPOTENCY_BINDING_CONFLICT"}
         if getattr(response, "status_code", 500) != 200:
             return {"state": "UNRESOLVED", "reason": "POLICY_OR_DEPENDENCY_UNAVAILABLE"}
         answer = response.json()
