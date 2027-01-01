@@ -71,5 +71,9 @@ def test_r018_a_register_entry_without_a_decision_or_with_an_unknown_status_fail
 def test_r018_the_artifact_binding_is_wired_from_deployment_to_platform_and_adapter() -> None:
     d2 = check.observe(ROOT, REGISTER)["D2"]
 
-    assert d2["platformRequiresRunningImageDigestWhenSet"] and d2["adapterChecksRunningImageDigest"] and d2["deploymentBindsImageDigest"]
+    assert (
+        d2["platformRequiresRunningImageDigestWhenSet"]
+        and d2["adapterChecksRunningImageDigest"]
+        and d2["deploymentBindsImageDigest"]
+    )
     assert d2["referencedByImage"] and d2["referencedByProject"] and d2["referencedByWorkflow"] and d2["canonicalDigestMatches"]

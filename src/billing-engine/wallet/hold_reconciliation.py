@@ -71,7 +71,9 @@ class WalletHoldReconciler:
         moved = 0
         for row in due:
             try:
-                if await self.open_obligation(UUID(str(row["tenant_id"])), UUID(str(row["reservation_id"])), REASON_EXPIRED_UNRESOLVED):
+                if await self.open_obligation(
+                    UUID(str(row["tenant_id"])), UUID(str(row["reservation_id"])), REASON_EXPIRED_UNRESOLVED
+                ):
                     moved += 1
             except WalletError:
                 continue

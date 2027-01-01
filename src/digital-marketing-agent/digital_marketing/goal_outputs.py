@@ -61,6 +61,7 @@ class GoalOutputInvalid(PuzzleDeclarationInvalid):
 
 # ---- the closed shapes (the JSON schema experience-output.v1 carries the same shapes) ----
 
+
 def _t(maximum: int = 240, nullable: bool = False) -> tuple[Any, ...]:
     return ("text", maximum, nullable)
 
@@ -141,7 +142,13 @@ GOAL_ITEM = _o(
         "firstSteps": _l(_o({"text": TEXT}), 1, 3),
         "needs": _l(TEXT, 0, 6),
         "evidence": _o({"quote": TEXT, "source": _e(("OWNER_WORDS",))}),
-        "reframe": _o({"text": TEXT, "stages": _l(_o({"rungId": _e(("FOUND", "TRUSTED", "ENQUIRIES", "BOOKINGS", "REVENUE")), "label": TEXT}), 1, 5)}, nullable=True),
+        "reframe": _o(
+            {
+                "text": TEXT,
+                "stages": _l(_o({"rungId": _e(("FOUND", "TRUSTED", "ENQUIRIES", "BOOKINGS", "REVENUE")), "label": TEXT}), 1, 5),
+            },
+            nullable=True,
+        ),
         "locked": FALSE,
     },
     {
@@ -191,11 +198,20 @@ PROFILE_DATA = _o(
         "intro": LONG,
         "requirements": _l(_o({"key": CODE, "text": TEXT, "met": BOOL}), 0, 6),
         "level": _o(
-            {"low": _i(0, 5), "high": _i(0, 5), "scaleMax": _i(5, 5), "words": TEXT, "confidenceWord": _e(CONFIDENCE_ENUM), "confidenceText": TEXT},
+            {
+                "low": _i(0, 5),
+                "high": _i(0, 5),
+                "scaleMax": _i(5, 5),
+                "words": TEXT,
+                "confidenceWord": _e(CONFIDENCE_ENUM),
+                "confidenceText": TEXT,
+            },
             nullable=True,
         ),
         "dimensions": _l(DIMENSION, 0, 4),
-        "leak": _o({"dimensionId": ID, "text": TEXT, "confidenceWord": _e(CONFIDENCE_ENUM), "confidenceText": TEXT}, nullable=True),
+        "leak": _o(
+            {"dimensionId": ID, "text": TEXT, "confidenceWord": _e(CONFIDENCE_ENUM), "confidenceText": TEXT}, nullable=True
+        ),
         "recommendation": RECOMMENDATION,
         "calibrationText": TEXT,
     },
@@ -318,7 +334,9 @@ def _point_ids(kind: str, data: Mapping[str, Any]) -> set[str]:
     if kind == "GOALS":
         return {goal["goalId"] for goal in data["goals"]} | {a["id"] for goal in data["goals"] for a in goal["assumptions"]}
     if kind == "PROFILE":
-        return {d["dimensionId"] for d in data["dimensions"]} | {package_point_id(f["packageCode"]) for f in (data["recommendation"] or {}).get("fits", [])}
+        return {d["dimensionId"] for d in data["dimensions"]} | {
+            package_point_id(f["packageCode"]) for f in (data["recommendation"] or {}).get("fits", [])
+        }
     if kind == "PLAN":
         return {track["dimensionId"] for track in data["tracks"]}
     return {draft["itemId"] for draft in data["drafts"]}
@@ -332,7 +350,18 @@ def package_point_id(package_code: str) -> str:
 def validate_goal_declaration(declaration: Any) -> dict[str, Any]:
     """Refuse anything but the closed shape of one of the four kinds: another kind, an undeclared component, an extra key (an action, a script),
     a locked goal in a trial, a preview that claims to be published or to use a unit, markup, or a likelihood that is not one of the closed words."""
-    required = ("schemaVersion", "outputId", "componentId", "componentKind", "kindVersion", "state", "title", "data", "pointTargets", "fallback")
+    required = (
+        "schemaVersion",
+        "outputId",
+        "componentId",
+        "componentKind",
+        "kindVersion",
+        "state",
+        "title",
+        "data",
+        "pointTargets",
+        "fallback",
+    )
     if not isinstance(declaration, Mapping) or set(declaration) != set(required):
         raise GoalOutputInvalid("GOAL_OUTPUT_NOT_CLOSED")
     kind = declaration["componentKind"]
@@ -364,11 +393,20 @@ def validate_goal_declaration(declaration: Any) -> dict[str, Any]:
 
 # ---- the builders ----
 
+
 def _digest(data: Mapping[str, Any]) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=True).encode("utf-8")).hexdigest()[:12]
 
 
-def _declare(kind: str, state: str, title: Mapping[str, Any], data: dict[str, Any], targets: list[tuple[str, str]], fallback: str, language: str) -> dict[str, Any]:
+def _declare(
+    kind: str,
+    state: str,
+    title: Mapping[str, Any],
+    data: dict[str, Any],
+    targets: list[tuple[str, str]],
+    fallback: str,
+    language: str,
+) -> dict[str, Any]:
     declaration = {
         "schemaVersion": SCHEMA_VERSION,
         "outputId": f"out_{kind.lower()}_{_digest(data)}",
@@ -444,18 +482,33 @@ def build_goals_declaration(
                 "text": goal_target_text(goal, measure, language),
                 "status": status,
                 "statusText": text(words[f"status.{status}"], language),
-                "target": {"amount": int(goal["amount"]), "kind": goal["kind"], "text": goal_target_text(goal, measure, language)},
+                "target": {
+                    "amount": int(goal["amount"]),
+                    "kind": goal["kind"],
+                    "text": goal_target_text(goal, measure, language),
+                },
                 "byWhen": {"horizonDays": int(goal["horizonDays"]), "text": text(words["byWhen"], language)},
                 "whereNow": {
                     "state": where["class"] or "UNKNOWN",
-                    "text": fill(text(words[f"whereNow.{where['class'] or 'UNKNOWN'}"], language), {"n": where.get("amount"), "short": text(measure["short"], language, 60)}),
+                    "text": fill(
+                        text(words[f"whereNow.{where['class'] or 'UNKNOWN'}"], language),
+                        {"n": where.get("amount"), "short": text(measure["short"], language, 60)},
+                    ),
                 },
                 "fit": judgement["fit"],
                 "fitWord": fit_text(judgement["fit"], language),
                 "basis": "JUDGEMENT",
-                "reasons": [{"text": plain_text(reason["text"]), "evidenceRef": plain_text(reason["evidenceRefs"][0], 80)} for reason in judgement["reasons"]],
-                "assumptions": [{"id": item["id"], "text": plain_text(item["text"]), "pieceId": item["pieceId"]} for item in judgement["assumptions"]],
-                "whatWouldChange": [{"lever": change["lever"], "text": plain_text(change["text"])} for change in judgement["whatWouldChange"]],
+                "reasons": [
+                    {"text": plain_text(reason["text"]), "evidenceRef": plain_text(reason["evidenceRefs"][0], 80)}
+                    for reason in judgement["reasons"]
+                ],
+                "assumptions": [
+                    {"id": item["id"], "text": plain_text(item["text"]), "pieceId": item["pieceId"]}
+                    for item in judgement["assumptions"]
+                ],
+                "whatWouldChange": [
+                    {"lever": change["lever"], "text": plain_text(change["text"])} for change in judgement["whatWouldChange"]
+                ],
                 "firstSteps": [{"text": plain_text(step["text"])} for step in judgement["firstSteps"]],
                 "needs": view["needs"],
                 "evidence": {"quote": plain_text(goal["quote"], 240), "source": "OWNER_WORDS"},
@@ -464,7 +517,11 @@ def build_goals_declaration(
             }
         )
     stage = "EMPTY" if not items else ("CONFIRMED" if all(item["status"] == "CONFIRMED" for item in items) else "PROPOSED")
-    confirmation = {"EMPTY": "NOT_ASKED", "PROPOSED": "ASKED" if awaiting == "CONFIRMATION" else "NOT_ASKED", "CONFIRMED": "CONFIRMED"}[stage]
+    confirmation = {
+        "EMPTY": "NOT_ASKED",
+        "PROPOSED": "ASKED" if awaiting == "CONFIRMATION" else "NOT_ASKED",
+        "CONFIRMED": "CONFIRMED",
+    }[stage]
     data: dict[str, Any] = {
         "stage": stage,
         "goals": items,
@@ -483,7 +540,10 @@ def build_goals_declaration(
         "DRAFT",
         words["title"],
         data,
-        [*[(item["goalId"], item["text"]) for item in items], *[(a["id"], a["text"]) for item in items for a in item["assumptions"]]],
+        [
+            *[(item["goalId"], item["text"]) for item in items],
+            *[(a["id"], a["text"]) for item in items for a in item["assumptions"]],
+        ],
         fill(text(words[fallback_key], language), {"count": len(items)}),
         language,
     )
@@ -561,14 +621,23 @@ def build_profile_declaration(
     }
     if not gate["canRun"] or computed is None:
         ready_to_run = all(item["met"] for item in gate["requirements"][:2])
-        data = {**base, "state": "READY_TO_RUN" if ready_to_run else "NOT_READY", "intro": text(texts["ready" if ready_to_run else "notReady"], language, 600)}
+        data = {
+            **base,
+            "state": "READY_TO_RUN" if ready_to_run else "NOT_READY",
+            "intro": text(texts["ready" if ready_to_run else "notReady"], language, 600),
+        }
         return _declare("PROFILE", "WAITING_ON_YOU", pack["profile"]["texts"]["title"], data, [], str(data["intro"]), language)
     dimensions: list[dict[str, Any]] = []
     for entry in computed["dimensions"]:
         dimension = entry["dimension"]
         rating = None
         if entry["low"] is not None:
-            rating = {"low": entry["low"], "high": entry["high"], "scaleMax": scale, "words": rating_words(pack, entry["low"], entry["high"])}
+            rating = {
+                "low": entry["low"],
+                "high": entry["high"],
+                "scaleMax": scale,
+                "words": rating_words(pack, entry["low"], entry["high"]),
+            }
         signals = []
         for pair in entry["signals"]:
             signal, reading = pair["signal"], pair["reading"]
@@ -577,8 +646,16 @@ def build_profile_declaration(
                     "signalId": signal["signalId"],
                     "label": text(signal["label"], language, 80),
                     "mode": signal["mode"],
-                    "rating": {"low": reading["rating"], "high": reading["rating"], "words": rating_words(pack, reading["rating"], reading["rating"])} if reading else None,
-                    "readText": plain_text(reading["evidence"]) if reading and reading["evidence"] else text(texts["signalNeedsConnection" if signal["mode"] == "INSIDE" else "signalNotRead"], language),
+                    "rating": {
+                        "low": reading["rating"],
+                        "high": reading["rating"],
+                        "words": rating_words(pack, reading["rating"], reading["rating"]),
+                    }
+                    if reading
+                    else None,
+                    "readText": plain_text(reading["evidence"])
+                    if reading and reading["evidence"]
+                    else text(texts["signalNeedsConnection" if signal["mode"] == "INSIDE" else "signalNotRead"], language),
                     "evidence": reading["evidence"] if reading else None,
                     "source": reading["source"] if reading else None,
                     "asOf": reading["asOf"] if reading else None,
@@ -635,7 +712,10 @@ def build_profile_declaration(
         data["benchmarkNote"] = dict(benchmark)
     targets = [(d["dimensionId"], f"{d['name']}: {d['ratingText']}") for d in dimensions]
     if data["recommendation"]:
-        targets += [(package_point_id(f["packageCode"]), f"{f['name']} package, {f['fitText']} for our goal") for f in recommendation["fits"]]
+        targets += [
+            (package_point_id(f["packageCode"]), f"{f['name']} package, {f['fitText']} for our goal")
+            for f in recommendation["fits"]
+        ]
     fallback = data["leak"]["text"] if data["leak"] else text(texts["leakNone"], language)
     return _declare("PROFILE", "DRAFT", texts["title"], data, targets, fallback, language)
 
@@ -747,8 +827,8 @@ def plain_text_keep_lines(value: str, maximum: int = 600) -> str:
 
 
 __all__ = [
-    "GoalOutputInvalid",
     "KINDS",
+    "GoalOutputInvalid",
     "build_goals_declaration",
     "build_plan_declaration",
     "build_preview_declaration",

@@ -153,11 +153,7 @@ public sealed class TrialRetentionService(
         {
             try
             {
-                var link = await links.ByTrialAsync(
-                    mark.TenantId,
-                    mark.TrialId,
-                    cancellationToken
-                );
+                var link = await links.ByTrialAsync(mark.TenantId, mark.TrialId, cancellationToken);
                 if (link is not null)
                 {
                     // A trial hired after it ended (the customer returned) is kept. A converted trial waits for its carry-over to finish; once it has, it is
@@ -166,7 +162,10 @@ public sealed class TrialRetentionService(
                         link.LinkKind == TrialHireLinkKinds.Conversion
                         && link.CarryCompletedAt is not null
                         && TrialEndHireSwitches.On(configuration, PurgeConvertedKey);
-                    if (link.LinkKind == TrialHireLinkKinds.Conversion && link.CarryCompletedAt is null)
+                    if (
+                        link.LinkKind == TrialHireLinkKinds.Conversion
+                        && link.CarryCompletedAt is null
+                    )
                         continue;
                     if (!erase)
                     {

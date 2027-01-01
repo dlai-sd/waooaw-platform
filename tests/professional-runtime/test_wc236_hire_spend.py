@@ -45,7 +45,12 @@ class FakeBilling:
             self.grant -= body["maximumPaise"]
             return httpx.Response(
                 200,
-                json={"status": "RESERVED", "reservationId": str(uuid4()), "reservedPaise": body["maximumPaise"], "replayed": False},
+                json={
+                    "status": "RESERVED",
+                    "reservationId": str(uuid4()),
+                    "reservedPaise": body["maximumPaise"],
+                    "replayed": False,
+                },
             )
         if route == RESERVE_ROUTE:
             return httpx.Response(
@@ -71,7 +76,7 @@ def hold(port: EngagementSpendPort, turn: str):
     return port.reserve(str(RELATIONSHIP), turn, paise)
 
 
-def test_wc236_R002_a_hire_holds_from_the_setup_grant_and_is_refused_beyond_it() -> None:
+def test_wc236_r002_a_hire_holds_from_the_setup_grant_and_is_refused_beyond_it() -> None:
     port, billing = ports(grant=1000, engagement="HIRE")
     first, second, third = hold(port, "t1"), hold(port, "t2"), hold(port, "t3")
     assert not isinstance(first, CapReached) and first.paise == 540
@@ -80,11 +85,13 @@ def test_wc236_R002_a_hire_holds_from_the_setup_grant_and_is_refused_beyond_it()
     routes = {route for route, _ in billing.calls}
     assert routes == {SETUP_GRANT_RESERVE_ROUTE}  # never the trial tranche route
     body = billing.calls[0][1]
-    assert body["agentType"] == "DIGITAL_MARKETING_LOCAL_SERVICE" and body["agentVersion"] == "1.0.0" and body["maximumPaise"] == 540
+    assert (
+        body["agentType"] == "DIGITAL_MARKETING_LOCAL_SERVICE" and body["agentVersion"] == "1.0.0" and body["maximumPaise"] == 540
+    )
     assert port.tranche_open(str(RELATIONSHIP)) is True and port.remaining(str(RELATIONSHIP)) > 0
 
 
-def test_wc236_R002_a_hire_settles_through_the_same_wallet_route_as_every_hold() -> None:
+def test_wc236_r002_a_hire_settles_through_the_same_wallet_route_as_every_hold() -> None:
     port, billing = ports(grant=1000, engagement="HIRE")
     held = hold(port, "t1")
     port.release(held, 7)
@@ -92,7 +99,7 @@ def test_wc236_R002_a_hire_settles_through_the_same_wallet_route_as_every_hold()
     assert billing.calls[-1][1]["reservationId"] == held.reservation_id
 
 
-def test_wc236_R002_a_trial_still_holds_from_its_tranche_and_never_touches_the_setup_grant() -> None:
+def test_wc236_r002_a_trial_still_holds_from_its_tranche_and_never_touches_the_setup_grant() -> None:
     port, billing = ports(grant=0, engagement="TRIAL")
     held = hold(port, "t1")
     assert not isinstance(held, CapReached) and held.paise == 540
@@ -100,7 +107,7 @@ def test_wc236_R002_a_trial_still_holds_from_its_tranche_and_never_touches_the_s
     assert billing.calls[0][1]["tranche"] == "T1"
 
 
-def test_wc236_R002_a_hire_with_no_professional_identity_in_its_mandate_holds_nothing() -> None:
+def test_wc236_r002_a_hire_with_no_professional_identity_in_its_mandate_holds_nothing() -> None:
     billing = FakeBilling(1000)
     hire = HireSpendPort(HireSetupGrantSpend(billing, {"model.mid": 540}, enabled=True), lambda _r: TENANT, lambda _r: ("", ""))  # type: ignore[arg-type]
     hire.estimate(STEP)

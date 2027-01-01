@@ -65,9 +65,7 @@ public sealed class PurchaseReadinessService(
         CancellationToken cancellationToken
     )
     {
-        if (
-            !string.Equals(configuration[EnabledKey], "true", StringComparison.OrdinalIgnoreCase)
-        )
+        if (!string.Equals(configuration[EnabledKey], "true", StringComparison.OrdinalIgnoreCase))
             return;
         var readiness = await resolver.GetPurchaseReadinessAsync(
             tenantId,

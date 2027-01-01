@@ -1,6 +1,7 @@
 # Implements: architecture/reference/api-specs/business-platform.openapi.yaml §RelationshipCheckoutOutcome
 # Constitutional basis: C-059, C-088 (Implementation Traceability and truthful commercial outcomes)
 """Payment domain models for onboarding order and webhook handling."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -89,8 +90,8 @@ class OnboardingOrderRequest:
     customer_id: UUID
     agent_type: str
     bundle_tier: str
-    subscription_amount_paise: int   # first month subscription price
-    wallet_seed_paise: int           # initial ad wallet seed amount
+    subscription_amount_paise: int  # first month subscription price
+    wallet_seed_paise: int  # initial ad wallet seed amount
     coupon_code: str = ""
     tenant_id: UUID | None = None
     relationship_id: UUID | None = None
@@ -103,10 +104,10 @@ class OnboardingOrderRequest:
 
 @dataclass(frozen=True)
 class OnboardingOrderResult:
-    order_id: str            # Razorpay order ID (or stub-{customer_id} for demo/UAT)
-    amount_paise: int        # total amount charged (0 for 100% coupon environments)
-    currency: str            # "INR"
-    is_bypass: bool          # True when coupon bypasses live Razorpay call
+    order_id: str  # Razorpay order ID (or stub-{customer_id} for demo/UAT)
+    amount_paise: int  # total amount charged (0 for 100% coupon environments)
+    currency: str  # "INR"
+    is_bypass: bool  # True when coupon bypasses live Razorpay call
     coupon_applied: str = ""
 
 
@@ -114,7 +115,7 @@ class OnboardingOrderResult:
 class PaymentCapturedEvent:
     razorpay_order_id: str
     razorpay_payment_id: str
-    razorpay_signature: str    # HMAC-SHA256 for verification
+    razorpay_signature: str  # HMAC-SHA256 for verification
     customer_id: UUID
     agent_type: str
     bundle_tier: str

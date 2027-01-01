@@ -472,11 +472,9 @@ public sealed class TrialModelPassService(
             || (employed && advisoryParent)
         )
             throw new TrialModelPassException(
-                hire
-                    ? TrialModelPassCodes.NotHireProfiling
-                    : employed
-                        ? TrialModelPassCodes.NotEmployed
-                        : TrialModelPassCodes.NotTrial
+                hire ? TrialModelPassCodes.NotHireProfiling
+                : employed ? TrialModelPassCodes.NotEmployed
+                : TrialModelPassCodes.NotTrial
             );
 
         var layer =
@@ -844,11 +842,10 @@ public sealed class TrialModelPassService(
         );
         mandate["mandateId"] = passId.ToString("D");
         mandate["idempotencyIdentity"] = identity.ToString("D");
-        mandate["operationalPurpose"] = employed
-            ? EmployedPurpose
-            : hire
-                ? HirePurpose
-                : Purpose;
+        mandate["operationalPurpose"] =
+            employed ? EmployedPurpose
+            : hire ? HirePurpose
+            : Purpose;
         mandate["permittedActions"] = new JsonArray(GovernedAction);
         mandate["exclusions"] = new JsonArray();
         mandate["promptVersion"] = wanted.Version.ToString();

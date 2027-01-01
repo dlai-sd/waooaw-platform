@@ -41,11 +41,13 @@ def planner_calls(result: h.TurnResult) -> int:
 
 
 # ---------------------------------------------------------------- R001: one journey, chosen by the skill and the envelope
-def test_wc236_R001_the_journey_is_chosen_by_the_signed_envelope_not_by_the_trial_state() -> None:
+def test_wc236_r001_the_journey_is_chosen_by_the_signed_envelope_not_by_the_trial_state() -> None:
     """A trial and a hire's advice-only profile run the profiling journey; a stopped relationship, a mandate that carries a conversation operation, a hire with
     no advisory profile (it has a verified goal and runs the governed loop) and a trial that is not active do not."""
 
-    def mandate(lifecycle: str, mode: str, ref: str = "budget", operation: object | None = None, stopped: bool = False) -> SimpleNamespace:
+    def mandate(
+        lifecycle: str, mode: str, ref: str = "budget", operation: object | None = None, stopped: bool = False
+    ) -> SimpleNamespace:
         return SimpleNamespace(
             relationship_lifecycle=lifecycle,
             engagement_mode=mode,
@@ -64,7 +66,7 @@ def test_wc236_R001_the_journey_is_chosen_by_the_signed_envelope_not_by_the_tria
     assert profiling_engagement(mandate("ACTIVE", "TRIAL", advisory)) is None
 
 
-async def test_wc236_R001_a_hire_without_a_verified_goal_runs_the_same_profiling_journey_advice_only() -> None:
+async def test_wc236_r001_a_hire_without_a_verified_goal_runs_the_same_profiling_journey_advice_only() -> None:
     """The hire runs the same planner, reader, adapter turn and composer as the trial, keyed to the relationship, and nothing it says or does is an action."""
     rig = h.Rig(engagement="HIRE")
     first = await rig.turn("yes")
@@ -79,11 +81,15 @@ async def test_wc236_R001_a_hire_without_a_verified_goal_runs_the_same_profiling
 
 
 # ---------------------------------------------------------------- R010: welcome, agenda and the first business questions on any engagement
-async def test_wc236_R010_on_any_engagement_the_professional_introduces_itself_sets_an_agenda_and_asks_its_first_question() -> None:
+async def test_wc236_r010_on_any_engagement_the_professional_introduces_itself_sets_an_agenda_and_asks_its_first_question() -> (
+    None
+):
     hire = h.Rig(engagement="HIRE")
     welcomed = await hire.turn("yes")
     assert welcomed.reply.startswith(HIRE_WELCOME) and INDUCTION_AGENDA in welcomed.reply and "Trial" not in welcomed.reply
-    assert welcomed.reply.rstrip().endswith(("?", ".")) and welcomed.turn["nextQuestion"] is not None  # it begins to understand the business
+    assert (
+        welcomed.reply.rstrip().endswith(("?", ".")) and welcomed.turn["nextQuestion"] is not None
+    )  # it begins to understand the business
     assert HIRE_WELCOME not in (await hire.turn("We are in Pune")).reply  # said once, on the first turn
     trial = h.Rig()
     first = await trial.turn("yes")
@@ -92,7 +98,9 @@ async def test_wc236_R010_on_any_engagement_the_professional_introduces_itself_s
 
 
 # ---------------------------------------------------------------- R022: ten messages
-async def test_wc236_R022_ten_messages_replaying_the_observed_planner_stay_far_below_the_baseline_and_hold_nothing_for_empty_steps() -> None:
+async def test_wc236_r022_ten_messages_replaying_the_observed_planner_stay_far_below_the_baseline_and_hold_nothing_for_empty_steps() -> (
+    None
+):
     """The observed planner shapes (five empty OBSERVE steps a turn) no longer cost 56 planner calls, 38 model-call-priced holds and 1,545 state calls."""
     rig = h.observed_rig()
     results = await h.run_observed_ten(rig)
@@ -103,22 +111,26 @@ async def test_wc236_R022_ten_messages_replaying_the_observed_planner_stay_far_b
     assert sum(rig.noop_observes(result) for result in results) == 0
     assert all(record["action"] != "OBSERVE" for result in results for record in rig.records(result))
     reserves = [entry for entry in rig.billing.log if entry["op"] == "reserve"]
-    assert not [entry for entry in reserves if h.category(entry["turn"]) == "step"]  # no hold for a step that cannot change the reply
-    assert rig.billing.counts.get("release", 0) == 0 and rig.billing.counts["reserve"] == rig.billing.counts["settle"] == sum(total.values())
+    assert not [
+        entry for entry in reserves if h.category(entry["turn"]) == "step"
+    ]  # no hold for a step that cannot change the reply
+    assert rig.billing.counts.get("release", 0) == 0 and rig.billing.counts["reserve"] == rig.billing.counts["settle"] == sum(
+        total.values()
+    )
     assert rig.billing.peak_held <= 540 and rig.billing.reserved() == 0
     assert not [check for check in rig.gate_checks if check["costed"]] and rig.billing.counts.get("remaining", 0) == 0
     assert sum(rig.bp.calls.values()) < 0.85 * BASELINE_STATE_CALLS
     assert rig.billing.settled() < 474  # the baseline settled amount for the same ten messages
 
 
-async def test_wc236_R022_the_planners_decision_still_gives_the_owner_ten_replies_with_one_question_each() -> None:
+async def test_wc236_r022_the_planners_decision_still_gives_the_owner_ten_replies_with_one_question_each() -> None:
     rig = h.observed_rig()
     results = await h.run_observed_ten(rig)
     assert all(result.reply for result in results)
     assert all(result.turn is not None and result.handle.kinds()[-1] == "execution.completed" for result in results)
 
 
-async def test_wc236_R022_a_proposal_that_observes_nothing_is_refused_once_without_a_repair_and_without_a_hold() -> None:
+async def test_wc236_r022_a_proposal_that_observes_nothing_is_refused_once_without_a_repair_and_without_a_hold() -> None:
     rig = h.Rig()
     rig.llm.planner = h.PlannerScript(plan=[h._O] * 6)
     result = await rig.turn("yes")
@@ -129,7 +141,7 @@ async def test_wc236_R022_a_proposal_that_observes_nothing_is_refused_once_witho
     assert not [entry for entry in rig.billing.log if entry["op"] == "reserve" and h.category(entry["turn"]) == "step"]
 
 
-async def test_wc236_R022_an_observation_already_made_in_the_run_is_not_repeated() -> None:
+async def test_wc236_r022_an_observation_already_made_in_the_run_is_not_repeated() -> None:
     rig = h.Rig(observation=InMemoryObservationPort({SITE: REVIEWS}))
     rig.seed({"site": SITE})
     rig.llm.planner = h.PlannerScript(plan=[("OBS", None)])
@@ -143,7 +155,7 @@ async def test_wc236_R022_an_observation_already_made_in_the_run_is_not_repeated
     assert result.model.get("planner_repair", 0) == 0
 
 
-async def test_wc236_R022_each_turn_reports_its_steps_model_calls_state_traffic_latency_peak_and_settled_paise(caplog) -> None:
+async def test_wc236_r022_each_turn_reports_its_steps_model_calls_state_traffic_latency_peak_and_settled_paise(caplog) -> None:
     measure_logger.addHandler(caplog.handler)
     try:
         rig = h.observed_rig()
@@ -171,7 +183,7 @@ async def _worst_case(
     return rig, [await rig.turn(text, language) for text, language in h.MESSAGES]
 
 
-async def test_wc236_R022_the_worst_case_turn_is_bounded_by_two_planner_calls_and_the_cap_holds() -> None:
+async def test_wc236_r022_the_worst_case_turn_is_bounded_by_two_planner_calls_and_the_cap_holds() -> None:
     """The worst proposal shapes (an undeclared capability repaired into an empty observation) are now at most one proposal and one repair a turn, where the
     batch measured 14 calls a turn; at reserve-sized actuals the open tranche still bounds spend, and a refused reserve never becomes a model call."""
     rig, results = await _worst_case(None)
@@ -185,7 +197,7 @@ async def test_wc236_R022_the_worst_case_turn_is_bounded_by_two_planner_calls_an
 
 
 # ---------------------------------------------------------------- latency: one serial chain, much shorter
-async def test_wc236_R022_the_serial_chain_of_ten_turns_is_much_shorter_and_each_stage_still_follows_the_previous() -> None:
+async def test_wc236_r022_the_serial_chain_of_ten_turns_is_much_shorter_and_each_stage_still_follows_the_previous() -> None:
     clock = h.Clock()
     rig = h.observed_rig(clock=clock, model_delay=1.0, bp_delay=0.05, billing_delay=0.05, mint_delay=0.05, adapter_delay=0.5)
     results = await h.run_observed_ten(rig)
@@ -202,7 +214,7 @@ async def test_wc236_R022_the_serial_chain_of_ten_turns_is_much_shorter_and_each
     assert all(later[1] >= earlier[2] - 1e-9 for earlier, later in itertools.pairwise(ordered))
 
 
-async def test_wc236_R022_real_sleeps_show_no_overlap_between_any_two_calls_of_a_turn() -> None:
+async def test_wc236_r022_real_sleeps_show_no_overlap_between_any_two_calls_of_a_turn() -> None:
     clock = h.Clock(real_scale=0.01)
     rig = h.observed_rig(clock=clock, model_delay=1.0, bp_delay=0.05, billing_delay=0.05, mint_delay=0.05, adapter_delay=0.5)
     started = h.time.monotonic()
@@ -213,5 +225,7 @@ async def test_wc236_R022_real_sleeps_show_no_overlap_between_any_two_calls_of_a
     wall = h.time.monotonic() - started
     ordered = sorted(clock.events, key=lambda event: event[1])
     assert len(ordered) > 50 and all(later[1] >= earlier[2] for earlier, later in itertools.pairwise(ordered))
-    assert len({event[3] for event in ordered}) >= 2  # planner work and reader/composer work ran on different threads, one after the other
+    assert (
+        len({event[3] for event in ordered}) >= 2
+    )  # planner work and reader/composer work ran on different threads, one after the other
     assert wall >= sum(end - start for _, start, end, _ in ordered)

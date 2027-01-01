@@ -425,10 +425,9 @@ public sealed class OperationalMandateResolver(
                     && value.IdempotencyIdentity == idempotencyKey,
                 cancellationToken
             );
-        var replayMandate =
-            replay is null
-                ? null
-                : JsonSerializer.Deserialize<OperationalMandateV1>(replay.MandateJson, JsonOptions);
+        var replayMandate = replay is null
+            ? null
+            : JsonSerializer.Deserialize<OperationalMandateV1>(replay.MandateJson, JsonOptions);
         if (replay is not null && replayMandate is null)
             return null;
         try
@@ -1400,13 +1399,12 @@ public sealed class OperationalMandateResolver(
         EmploymentContractCommercialTerms? terms = null;
         try
         {
-            terms =
-                contract is null
-                    ? null
-                    : JsonSerializer.Deserialize<EmploymentContractCommercialTerms>(
-                        contract.PriceTaxSummaryJson,
-                        JsonOptions
-                    );
+            terms = contract is null
+                ? null
+                : JsonSerializer.Deserialize<EmploymentContractCommercialTerms>(
+                    contract.PriceTaxSummaryJson,
+                    JsonOptions
+                );
         }
         catch (JsonException)
         {

@@ -254,9 +254,7 @@ async def test_r016_a_released_reservation_records_a_terminal_unrecoverable_outc
     assert (store.state, store.remedy, store.held) == ("UNRECOVERABLE", "NO_CHARGE_RELEASED", None) and len(seen) == 1
 
 
-async def test_r016_without_secured_output_a_healed_reservation_alone_never_restores_text_or_redispatches() -> (
-    None
-):
+async def test_r016_without_secured_output_a_healed_reservation_alone_never_restores_text_or_redispatches() -> None:
     """Legacy/unsecured case (this store has no secured-output methods): financial knowledge alone never restores output or authorizes another attempt; with secured output
     the recovery tests above deliver it."""
     request, context_values, key, base, permit = scenario()

@@ -82,11 +82,13 @@ def _tenant(request: Request, route: str, operation: str, relationship_id: uuid.
             route,
             operation,
             payload,
-            lambda ctx: ctx.relationship_id == str(relationship_id)
-            and bool(ctx.tenant_id)
-            and bool(ctx.actor_subject)
-            and ctx.correlation_id == correlation_id
-            and ctx.idempotency_key == key,
+            lambda ctx: (
+                ctx.relationship_id == str(relationship_id)
+                and bool(ctx.tenant_id)
+                and bool(ctx.actor_subject)
+                and ctx.correlation_id == correlation_id
+                and ctx.idempotency_key == key
+            ),
         )
         return uuid.UUID(context.tenant_id)
     except ServiceAuthError as error:

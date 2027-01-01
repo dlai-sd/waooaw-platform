@@ -253,7 +253,14 @@ async def test_r005_conversion_records_only_the_trial_and_the_hire_start_and_clo
             tenant, trial_relationship, "DMA", "1.0.0", trial, NOW - timedelta(days=3), NOW + timedelta(days=11), grant=grant
         )
         await accounts.credit_trial_grant(
-            tenant, other_relationship, "DPA", "1.0.0", other_trial, NOW - timedelta(days=3), NOW + timedelta(days=11), grant=grant
+            tenant,
+            other_relationship,
+            "DPA",
+            "1.0.0",
+            other_trial,
+            NOW - timedelta(days=3),
+            NOW + timedelta(days=11),
+            grant=grant,
         )
     async with session_factory() as session:
         ledger = WalletLedger(session)

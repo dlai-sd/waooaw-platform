@@ -25,7 +25,8 @@ public sealed class Wc236TurnLeaseTests
 
     private sealed class NoKillSwitches : IKillSwitchStore
     {
-        public Task AppendAsync(KillSwitchChange change, CancellationToken ct) => Task.CompletedTask;
+        public Task AppendAsync(KillSwitchChange change, CancellationToken ct) =>
+            Task.CompletedTask;
 
         public Task<bool> IsHeldAsync(string skillId, Guid relationshipId, CancellationToken ct) =>
             Task.FromResult(false);
@@ -42,7 +43,9 @@ public sealed class Wc236TurnLeaseTests
                 ["holder"] = holder,
                 ["leaseSeconds"] = release ? null : 60,
                 ["release"] = release ? true : null,
-            }.Where(item => item.Value is not null).ToDictionary(item => item.Key, item => item.Value),
+            }
+                .Where(item => item.Value is not null)
+                .ToDictionary(item => item.Key, item => item.Value),
             Json
         );
 

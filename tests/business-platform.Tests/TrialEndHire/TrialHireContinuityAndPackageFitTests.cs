@@ -192,10 +192,7 @@ public sealed class TrialHireContinuityAndPackageFitTests
         var declarations = new FakeDeclarations();
         if (recommendation is { } found)
         {
-            var stored = new List<StoredDeclarationRef>
-            {
-                new("PLAN", "out-plan", Kit.T0, found),
-            };
+            var stored = new List<StoredDeclarationRef> { new("PLAN", "out-plan", Kit.T0, found) };
             if (diagnosed)
                 stored.Add(new("PROFILE", "out-profile", Kit.T0, null));
             declarations.ByRelationship[onTrial ? TrialRelationship : Hire] = stored;

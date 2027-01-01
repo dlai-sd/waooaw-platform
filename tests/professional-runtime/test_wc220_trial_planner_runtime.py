@@ -404,10 +404,9 @@ def test_the_stop_port_reads_the_mandate_the_adapter_barrier_the_signed_kill_swi
         is_relationship_stopped=lambda tenant, rel: True, release_relationship=lambda tenant, rel: released.append(rel)
     )
     # A barrier that outlived a release is removed and the current effective state decides.
-    assert (
-        BpStopPort(stack.client, stack.scope, stack.switches, {}, gateway=barrier).emergency_stop(RELATIONSHIP) is False
-        and released == [RELATIONSHIP]
-    )
+    assert BpStopPort(stack.client, stack.scope, stack.switches, {}, gateway=barrier).emergency_stop(
+        RELATIONSHIP
+    ) is False and released == [RELATIONSHIP]
     assert BpStopPort(stack.client, stack.scope, RuntimeSwitches(), {}).planner_enabled() is False
 
 

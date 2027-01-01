@@ -309,16 +309,20 @@ public sealed class FounderSwitchService(
         var lockReason = LockReason(definition);
         var (baseValue, settingsSource, settingsInvalid) = BaseState(definition);
         var stored = overrides.TryGetValue(definition.Key, out var found) ? found : null;
-        var runtime = lockReason is null && stored is not null && definition.Allows(stored.Value) ? stored : null;
+        var runtime =
+            lockReason is null && stored is not null && definition.Allows(stored.Value)
+                ? stored
+                : null;
         var overrideIgnored = stored is not null && runtime is null;
         var superseded = runtime is not null && runtime.Value != baseValue;
-        var note = overrideIgnored
-            ? "A stored Founder override is ignored (locked or not an allowed value); the static value applies."
+        var note =
+            overrideIgnored
+                ? "A stored Founder override is ignored (locked or not an allowed value); the static value applies."
             : settingsInvalid
                 ? "The environment value is not an allowed value and is ignored; the default applies."
-                : superseded
-                    ? $"The static value '{baseValue}' ({settingsSource}) is superseded by the Founder override."
-                    : null;
+            : superseded
+                ? $"The static value '{baseValue}' ({settingsSource}) is superseded by the Founder override."
+            : null;
         var needs = definition.Locked ? [] : await NeedsAsync(definition, overrides, ct);
         return new SwitchView(
             definition.Key,
@@ -339,7 +343,9 @@ public sealed class FounderSwitchService(
             runtime?.ChangedAt,
             runtime is null ? settingsSource : EffectiveSettings.SourceFounderOverride,
             EffectiveSettings.PrecedenceRule,
-            runtime is not null ? EffectiveSettings.StaticSuperseded : EffectiveSettings.StaticInForce,
+            runtime is not null
+                ? EffectiveSettings.StaticSuperseded
+                : EffectiveSettings.StaticInForce,
             superseded || overrideIgnored,
             overrideIgnored || settingsInvalid,
             note,
@@ -407,10 +413,16 @@ public sealed class FounderSwitchService(
                 continue;
             raw = raw.Trim();
             if (definition.Locked)
-                return (raw.Length <= 200 ? raw : raw[..200], EffectiveSettings.SourceEnvironment, false);
+                return (
+                    raw.Length <= 200 ? raw : raw[..200],
+                    EffectiveSettings.SourceEnvironment,
+                    false
+                );
             if (definition.Kind == SwitchDefinition.BoolKind)
                 return (
-                    string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase) ? "true" : "false",
+                    string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
+                        ? "true"
+                        : "false",
                     EffectiveSettings.SourceEnvironment,
                     !string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase)
                         && !string.Equals(raw, "false", StringComparison.OrdinalIgnoreCase)

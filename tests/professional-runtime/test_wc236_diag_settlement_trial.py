@@ -55,7 +55,10 @@ RATES = {"model.mid": 540, "observe.read": 100, "context.read": 0}
 SHARES = {"T1": 40, "T2": 20, "T3": 20, "T4": 20}
 SETTINGS = SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=True, TRIAL_SPEND_CAP_PAISE=20000, TRIAL_TRANCHE_SHARES=SHARES)
 MODEL_RATES = {"TRIAL_MODEL_INPUT_PAISE_PER_MILLION": "2600", "TRIAL_MODEL_OUTPUT_PAISE_PER_MILLION": "21200"}
-READ_TOKENS = (2000, 100)  # 9 paise at 2600/21200 per million (each component rounded up), inside the measured 5 to 19 paise of a read
+READ_TOKENS = (
+    2000,
+    100,
+)  # 9 paise at 2600/21200 per million (each component rounded up), inside the measured 5 to 19 paise of a read
 COMPOSE_TOKENS = (1500, 100)  # 7 paise, inside the measured 6 to 7 paise of a composer call
 
 
@@ -608,7 +611,9 @@ def _python_sources() -> list[Path]:
 
 async def _apply_obligation_table(rig: Rig) -> None:
     """The wc236 init file, minus its role switches (the throwaway database is owned by a superuser)."""
-    source = (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-wallet-reconciliation-obligations.sql").read_text(encoding="utf-8")
+    source = (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-wallet-reconciliation-obligations.sql").read_text(
+        encoding="utf-8"
+    )
     body = "\n".join(line for line in source.splitlines() if not line.startswith("--"))
     for statement in body.split(";"):
         statement = statement.strip()
@@ -617,7 +622,9 @@ async def _apply_obligation_table(rig: Rig) -> None:
                 await session.execute(text(statement))
 
 
-async def test_r007_an_expired_hold_becomes_unknown_with_an_obligation_and_is_resolved_by_its_original_reservation(rig: Rig) -> None:
+async def test_r007_an_expired_hold_becomes_unknown_with_an_obligation_and_is_resolved_by_its_original_reservation(
+    rig: Rig,
+) -> None:
     """R007. The flag-gated reconciler moves a RESERVED hold past its expiry to UNKNOWN (it still reduces availability) with one obligation keyed by the reservation; a
     settle by the same reservation identity resolves both and is idempotent; the report keeps exposure (held) apart from consumption (settled)."""
     await _apply_obligation_table(rig)
@@ -628,14 +635,22 @@ async def test_r007_an_expired_hold_becomes_unknown_with_an_obligation_and_is_re
     off = BE.hold_reconciliation.WalletHoldReconciler(rig.factory, SimpleNamespace(), lambda: later)
     assert await off.run() == 0 and await rig.holds() == [("RESERVED", 540, None)]
     on = BE.hold_reconciliation.WalletHoldReconciler(
-        rig.factory, SimpleNamespace(WALLET_HOLD_RECONCILIATION_ENABLED=True, WALLET_HOLD_RECONCILIATION_GRACE_MINUTES=15), lambda: later
+        rig.factory,
+        SimpleNamespace(WALLET_HOLD_RECONCILIATION_ENABLED=True, WALLET_HOLD_RECONCILIATION_GRACE_MINUTES=15),
+        lambda: later,
     )
-    assert await on.run() >= 1 and await on.run() == 0  # the reconciler is global: holds left by earlier tests in the same database are resolved too
+    assert (
+        await on.run() >= 1 and await on.run() == 0
+    )  # the reconciler is global: holds left by earlier tests in the same database are resolved too
     assert await rig.holds() == [("UNKNOWN", 540, None)] and await rig.available() == 19460
     async with rig.factory() as session:
         account = (await BE.ledger.WalletLedger(session).find_account(rig.tenant, "TRIAL", relationship_id=rig.rel)).account_id
     report = await on.exposure_report(rig.tenant, account)
-    assert (report["heldUnknownPaise"], report["consumedSettledPaise"], report["openObligations"]) == (540, 0, [str(reservation_id)])
+    assert (report["heldUnknownPaise"], report["consumedSettledPaise"], report["openObligations"]) == (
+        540,
+        0,
+        [str(reservation_id)],
+    )
     evidence = uuid4()
     assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"
     assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"

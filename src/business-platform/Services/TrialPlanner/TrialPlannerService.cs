@@ -157,7 +157,10 @@ public static partial class TrialPlannerParser
         var release =
             body.TryGetProperty("release", out var rawRelease)
             && rawRelease.ValueKind == JsonValueKind.True;
-        if (op == TrialPlannerOps.TurnLease && (holder is null || (!release && leaseSeconds is null)))
+        if (
+            op == TrialPlannerOps.TurnLease
+            && (holder is null || (!release && leaseSeconds is null))
+        )
             throw new TrialPlannerException(RequestInvalid);
         Require(op, key, value, record, runId, step, day, skills);
         if (value is { } stored && stored.GetRawText().Length > MaximumValueCharacters)

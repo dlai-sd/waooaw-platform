@@ -375,9 +375,7 @@ def test_r019_the_adapter_barrier_has_a_production_writer() -> None:
     """R019 (S5). DESIRED: the barrier `is_relationship_stopped` / `is_stopped` read is set by a production caller (the emergency-stop router, through
     `hold_relationship`) and removed by `release_relationship` or `resume`; it is no longer set only by a direct call that a test makes."""
     calls = _calls_named("hold_relationship")
-    assert [(call[0], call[2]) for call in calls] == [
-        ("src/professional-runtime/routers/emergency_stop.py", "gateway")
-    ]
+    assert [(call[0], call[2]) for call in calls] == [("src/professional-runtime/routers/emergency_stop.py", "gateway")]
     source = (SRC / "professional-runtime" / "adapter_gateway.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     writers = set()

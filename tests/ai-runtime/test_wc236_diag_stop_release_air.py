@@ -202,7 +202,9 @@ def database():
         )
         cursor.execute((ROOT / "infrastructure/postgres/init/85-wc134-employment-dispatch-stop-fence.sql").read_text())
         cursor.execute(
-            "BEGIN;\n" + (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-effective-stop-state.sql").read_text() + "\nCOMMIT;"
+            "BEGIN;\n"
+            + (ROOT / "infrastructure/postgres/init/99zzzzzzzz-wc236-01-effective-stop-state.sql").read_text()
+            + "\nCOMMIT;"
         )
         ddl = (ROOT / "infrastructure/postgres/init/95-wc134-governed-conversation-generation.sql").read_text()
         cursor.execute(ddl[: ddl.index("CREATE TABLE IF NOT EXISTS business.conversation_inference_bindings")] + "\nCOMMIT;")
@@ -227,7 +229,8 @@ def _record(admin_url: str, tenant: str, relationship: UUID, state: str, authori
         cursor.execute("BEGIN")
         cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant,))
         cursor.execute(
-            "SELECT business.record_employment_stop_state(%s::uuid, %s, %s, %s, %s)", (tenant, str(relationship), state, authority, origin)
+            "SELECT business.record_employment_stop_state(%s::uuid, %s, %s, %s, %s)",
+            (tenant, str(relationship), state, authority, origin),
         )
         version = cursor.fetchone()[0]
         cursor.execute("COMMIT")
@@ -289,7 +292,10 @@ async def test_r019_stop_after_provider_started_real_store_postgres(database):
     try:
         service = GovernedGenerationService(ConversationGenerationStore(pool), owner, provider)
         response = await _http(service, request, context, key)
-        assert response.status_code == 423 and json.loads(response.body) == {"code": "GENERATION_STOPPED", "executionOccurred": True}
+        assert response.status_code == 423 and json.loads(response.body) == {
+            "code": "GENERATION_STOPPED",
+            "executionOccurred": True,
+        }
         assert owner.settle.await_count == 1 and owner.settle.await_args.args[-2:] == (10, 7) and owner.release.await_count == 0
         assert _row(database.admin_url, tenant, relationship) == (True, True, True)
     finally:
@@ -333,7 +339,9 @@ async def test_r019_air_store_refuses_every_entry_while_stopped_and_the_runtime_
         assert cursor.fetchone()[0] is True  # the owning role (migration principal) can; nothing in src uses it
 
 
-async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_stale_or_replayed_authority_is_refused_real_postgres(database):
+async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_stale_or_replayed_authority_is_refused_real_postgres(
+    database,
+):
     """R019. DESIRED: the effective stop is the newest version of the append-only record. Stop -> refused; release (RELEASED version, latch and fence
     row untouched) -> the AIR store admits again; a second stop after the release -> refused again; a release whose originating stop evidence was
     already used, or one with no stop to release, is refused; the record cannot be updated or deleted."""
@@ -355,7 +363,9 @@ async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_s
             _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-2", "stop-evidence-1")  # already used
         assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-3", "stop-evidence-2") == 4
         with pytest.raises(psycopg2.Error):
-            _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-4", "stop-evidence-3")  # nothing to release: stale
+            _record(
+                database.admin_url, tenant, relationship, "RELEASED", "release-evidence-4", "stop-evidence-3"
+            )  # nothing to release: stale
         with _admin(database.admin_url) as connection, connection.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM constitutional.employment_dispatch_stops")
             assert cursor.fetchone()[0] >= 1  # the fence row is never removed (other tests of this database leave their own rows)

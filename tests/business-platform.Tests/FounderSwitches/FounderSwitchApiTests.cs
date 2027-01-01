@@ -745,7 +745,10 @@ public sealed class FounderSwitchApiTests
         Assert.True(pass.GetProperty("conflict").GetBoolean());
         Assert.False(pass.GetProperty("invalid").GetBoolean());
         Assert.Contains("superseded", pass.GetProperty("note").GetString());
-        Assert.Contains("pr", pass.GetProperty("consumers").EnumerateArray().Select(c => c.GetString()));
+        Assert.Contains(
+            "pr",
+            pass.GetProperty("consumers").EnumerateArray().Select(c => c.GetString())
+        );
         Assert.Equal("environment", planner.GetProperty("effectiveSource").GetString());
         Assert.Equal("in_force", planner.GetProperty("staticValueStatus").GetString());
         Assert.False(planner.GetProperty("conflict").GetBoolean());

@@ -96,7 +96,6 @@ def paise_from_tokens(input_tokens: int, output_tokens: int) -> int:
     return -(-(max(0, input_tokens) * input_rate) // 1_000_000) + -(-(max(0, output_tokens) * output_rate) // 1_000_000)
 
 
-
 @dataclass(frozen=True)
 class Measured:
     """One call. `measured` is False when the amount is the reservation itself because the call reported no cost of its own."""

@@ -59,7 +59,7 @@ async def registered_site_turns(outcome: ObservationResult, plan: list[tuple[str
 
 
 # ------------------------------------------------------------ 3a (R022): the outcome of a step reaches the next decision
-async def test_wc236_R022_the_outcome_of_a_step_reaches_the_next_decision_as_ids_and_counts() -> None:
+async def test_wc236_r022_the_outcome_of_a_step_reaches_the_next_decision_as_ids_and_counts() -> None:
     rig, result = await registered_site_turns(REVIEWS, [(f"TARGET:{SITE}", None), ("ASK", None)])
     inputs = [context for kind, context, _ in planner_inputs(rig, result.index) if kind == "propose"]
     assert len(inputs) == 2 and "previous" not in inputs[0] and SITE in inputs[0]["targets"]
@@ -69,7 +69,7 @@ async def test_wc236_R022_the_outcome_of_a_step_reaches_the_next_decision_as_ids
     assert "obs:rc1" not in json.dumps(inputs[1])  # ids and counts only: no evidence text, no owner text
 
 
-async def test_wc236_R022_a_different_observation_in_step_k_changes_the_model_input_of_step_k_plus_1_and_the_reply() -> None:
+async def test_wc236_r022_a_different_observation_in_step_k_changes_the_model_input_of_step_k_plus_1_and_the_reply() -> None:
     step_one_inputs, replies = set(), {}
     for label, outcome in (("reviews", REVIEWS), ("other", OTHER_REVIEWS), ("blocked", BLOCKED)):
         rig, result = await registered_site_turns(outcome, [(f"TARGET:{SITE}", None), ("ASK", None)])
@@ -82,7 +82,9 @@ async def test_wc236_R022_a_different_observation_in_step_k_changes_the_model_in
     assert "42 review" in replies["reviews"] and "7 review" in replies["other"]  # and the owner's reply follows what was seen
 
 
-async def test_wc236_R022_on_the_first_turn_the_planner_is_offered_the_registered_site_and_the_first_reply_can_be_informed_by_it() -> None:
+async def test_wc236_r022_on_the_first_turn_the_planner_is_offered_the_registered_site_and_the_first_reply_can_be_informed_by_it() -> (
+    None
+):
     rig = h.Rig(observation=InMemoryObservationPort({SITE: REVIEWS}))
     rig.seed({"site": SITE})
     rig.llm.planner = h.PlannerScript(plan=[("OBS", None)])
@@ -91,11 +93,13 @@ async def test_wc236_R022_on_the_first_turn_the_planner_is_offered_the_registere
     assert first_context["targets"] == [SITE] and first_context["asks"] == []
     assert rig.adapter_calls[0]["planner"]["refs"] == {"site": SITE}
     assert rig.adapter_calls[0]["planner"]["observedFacts"][0]["key"] == "review_count"
-    assert first.reply and first.reply.startswith("I looked at our public Google page before saying hello: we have 42 reviews so far.")
+    assert first.reply and first.reply.startswith(
+        "I looked at our public Google page before saying hello: we have 42 reviews so far."
+    )
 
 
 # ------------------------------------------------------------ 3b (R022): the planner's ASK, observation and stop drive the reply
-async def test_wc236_R022_the_planners_ask_reaches_the_agents_question_when_that_question_is_still_open() -> None:
+async def test_wc236_r022_the_planners_ask_reaches_the_agents_question_when_that_question_is_still_open() -> None:
     """The agent keeps the methodology: the planner's ASK is taken only when no question of the agent's own is pending (the reader's preference and a
     pending question keep priority), and only for a question the agent's picture still asks."""
     rig = h.Rig()
@@ -109,7 +113,9 @@ async def test_wc236_R022_the_planners_ask_reaches_the_agents_question_when_that
         planner = {key: value for key, value in payload["planner"].items() if key != "plannerAskId"}
         if chosen is not None:
             planner["plannerAskId"] = chosen
-        turn = dma_adapter.OPERATIONS[INDUCTION_TURN]({**{k: v for k, v in payload.items() if k != "preferredPieceId"}, "planner": planner})
+        turn = dma_adapter.OPERATIONS[INDUCTION_TURN](
+            {**{k: v for k, v in payload.items() if k != "preferredPieceId"}, "planner": planner}
+        )
         return turn["nextQuestion"]["askId"] if turn.get("nextQuestion") else None
 
     default = asked(None)
@@ -120,7 +126,7 @@ async def test_wc236_R022_the_planners_ask_reaches_the_agents_question_when_that
     assert '"plannerAskId"' in router  # the runtime sends the planner's chosen ask; see _drive_reply
 
 
-async def test_wc236_R022_a_stop_the_planner_meets_while_it_runs_ends_the_turn_like_one_met_before_it() -> None:
+async def test_wc236_r022_a_stop_the_planner_meets_while_it_runs_ends_the_turn_like_one_met_before_it() -> None:
     rig = h.Rig()
     rig.llm.planner = h.PlannerScript(plan=h.OBSERVED_PLANS[1])
     rig.bp.held_after_skill_calls = 4  # the kill switch flips after the hook's own check
@@ -131,29 +137,38 @@ async def test_wc236_R022_a_stop_the_planner_meets_while_it_runs_ends_the_turn_l
     assert rig.records(stopped)[0]["stop"] == {"reason": "KILL_SWITCH"}
 
 
-async def test_wc236_R022_an_unreadable_source_is_said_to_the_owner_and_the_address_check_is_kept() -> None:
+async def test_wc236_r022_an_unreadable_source_is_said_to_the_owner_and_the_address_check_is_kept() -> None:
     rig, result = await registered_site_turns(BLOCKED, [(f"TARGET:{SITE}", None), ("ASK", None)])
     assert rig.adapter_calls[1]["planner"]["addressChecks"] == [{"pieceId": "site", "address": SITE, "status": "NOT_READABLE"}]
     assert "address_checks" in rig.bp.facts[h.RELATIONSHIP]
-    assert rig.adapter_calls[1]["planner"]["ownerLines"]  # what the planner found out about the owner's source is handed to the reply
+    assert rig.adapter_calls[1]["planner"][
+        "ownerLines"
+    ]  # what the planner found out about the owner's source is handed to the reply
     assert rig.adapter_calls[1]["planner"]["ownerLines"][0] in (result.reply or "")
     packs = "".join(
         path.read_text(encoding="utf-8")
         for path in (ROOT / "src/digital-marketing-agent/contracts/domain-packs").glob("*.induction.v1.json")
     )
-    assert packs and "factPieces" not in packs  # an observed fact still lands on no piece unless a pack says which (the agent's methodology)
+    assert (
+        packs and "factPieces" not in packs
+    )  # an observed fact still lands on no piece unless a pack says which (the agent's methodology)
 
 
 # ------------------------------------------------------------ R020: a failing stage degrades visibly, by stage and by cause
-async def test_wc236_R020_a_planner_model_that_raises_degrades_the_planner_stage_only_and_says_so() -> None:
+async def test_wc236_r020_a_planner_model_that_raises_degrades_the_planner_stage_only_and_says_so() -> None:
     rig = h.Rig()
     rig.llm.planner = h.PlannerScript(plan=h.OBSERVED_PLANS[1])
     rig.llm.raise_on = {"planner": RuntimeError("model down")}
     results = await play(rig)
     assert all(result.reply for result in results)
-    assert all(result.model["reader"] == 1 and result.model["composer"] == 1 and result.model["planner_propose"] == 1 for result in results)
+    assert all(
+        result.model["reader"] == 1 and result.model["composer"] == 1 and result.model["planner_propose"] == 1
+        for result in results
+    )
     for result in results:
-        notes = [note for note in (rig.adapter_record(result) or {}).get("notes", []) if note.startswith("STAGE_DEGRADED:planner:")]
+        notes = [
+            note for note in (rig.adapter_record(result) or {}).get("notes", []) if note.startswith("STAGE_DEGRADED:planner:")
+        ]
         assert len(notes) == 1 and notes[0].split(":")[2] in (
             "DEPENDENCY_OUTAGE",
             "ENTITLEMENT_EXHAUSTED",
@@ -162,7 +177,7 @@ async def test_wc236_R020_a_planner_model_that_raises_degrades_the_planner_stage
         )
 
 
-async def test_wc236_R020_an_unreadable_state_degrades_the_state_stage_and_the_turn_still_answers() -> None:
+async def test_wc236_r020_an_unreadable_state_degrades_the_state_stage_and_the_turn_still_answers() -> None:
     failing = h.Rig()
     failing.bp.fail = {"FACT_GET": PlannerStateUnavailable("BP down")}
     results = await play(failing)
@@ -173,7 +188,7 @@ async def test_wc236_R020_an_unreadable_state_degrades_the_state_stage_and_the_t
         assert "STAGE_DEGRADED:state:DEPENDENCY_OUTAGE" in notes
 
 
-def test_wc236_R020_the_four_causes_are_told_apart() -> None:
+def test_wc236_r020_the_four_causes_are_told_apart() -> None:
     from turn_degradation import classify
 
     assert classify(TimeoutError("slow")) == "DEPENDENCY_OUTAGE"
@@ -183,7 +198,7 @@ def test_wc236_R020_the_four_causes_are_told_apart() -> None:
     assert classify(None) == "UNCERTAINTY"
 
 
-async def test_wc236_R020_an_unreadable_stop_signal_still_fails_closed_and_the_next_healthy_turn_is_normal() -> None:
+async def test_wc236_r020_an_unreadable_stop_signal_still_fails_closed_and_the_next_healthy_turn_is_normal() -> None:
     """The stop checks are never weakened: an unreadable kill switch ends the turn with the plain pause line, and the next message is a normal turn."""
     held = h.Rig()
     held.bp.fail = {"SKILL_HELD": PlannerStateUnavailable("BP down")}
@@ -199,7 +214,9 @@ async def test_wc236_R020_an_unreadable_stop_signal_still_fails_closed_and_the_n
 
 
 # ------------------------------------------------------------ 3c: persistence
-async def test_wc236_R022_the_planner_writes_no_fact_inside_a_run_without_a_target_and_the_next_turn_reads_what_was_kept() -> None:
+async def test_wc236_r022_the_planner_writes_no_fact_inside_a_run_without_a_target_and_the_next_turn_reads_what_was_kept() -> (
+    None
+):
     for planner in (h.PlannerScript(plan=h.OBSERVED_PLANS[1]), h.well_behaved, h.PlannerScript(plan=[("WAIT", None)])):
         rig = h.Rig()
         rig.llm.planner = planner
@@ -230,7 +247,7 @@ async def test_wc236_R022_the_planner_writes_no_fact_inside_a_run_without_a_targ
     assert "address_checks" in read_next
 
 
-async def test_wc236_R022_what_changes_the_adapters_next_question_is_the_owners_words_and_the_hooks_memory() -> None:
+async def test_wc236_r022_what_changes_the_adapters_next_question_is_the_owners_words_and_the_hooks_memory() -> None:
     for planner in (h.PlannerScript(plan=h.OBSERVED_PLANS[1]), h.well_behaved):
         rig = h.Rig()
         rig.llm.planner = planner
@@ -239,10 +256,14 @@ async def test_wc236_R022_what_changes_the_adapters_next_question_is_the_owners_
         asked = [(rig.adapter_record(first) or {})["asked"]["askId"], (rig.adapter_record(second) or {})["asked"]["askId"]]
         assert rig.adapter_calls[1]["planner"]["declinedAsks"] == [asked[0]]
         assert asked[1] != asked[0]  # a skipped question is not asked again, whatever the planner preferred
-        assert rig.adapter_calls[1]["pieceStates"] == first.turn["pieceStates"]  # the states the agent declared come back unchanged
+        assert (
+            rig.adapter_calls[1]["pieceStates"] == first.turn["pieceStates"]
+        )  # the states the agent declared come back unchanged
 
 
-async def test_wc236_R022_observation_failed_is_derived_from_missing_references_and_nothing_was_ever_read_without_a_target() -> None:
+async def test_wc236_r022_observation_failed_is_derived_from_missing_references_and_nothing_was_ever_read_without_a_target() -> (
+    None
+):
     """Unchanged contract: `observationFailed` is the agent's own configuration-derived list (a piece with no registered address cannot be observed, so it
     becomes a question). It is not a record of an attempt; no step ever claims to have read what it did not."""
     rig = h.observed_rig()
@@ -257,7 +278,7 @@ async def test_wc236_R022_observation_failed_is_derived_from_missing_references_
 
 
 # ------------------------------------------------------------ 3d: the reader
-async def test_wc236_R022_the_reader_output_is_decisive_for_what_is_placed_and_advisory_for_the_next_piece() -> None:
+async def test_wc236_r022_the_reader_output_is_decisive_for_what_is_placed_and_advisory_for_the_next_piece() -> None:
     variants = {
         "capable": h.ScriptedLlm.competent_reader,
         "none": lambda payload: None,
@@ -303,7 +324,7 @@ async def test_wc236_R022_the_reader_output_is_decisive_for_what_is_placed_and_a
     assert len({value["reply"] for value in seen.values()}) >= 3  # the reader changes the owner-visible reply
 
 
-async def test_wc236_R022_the_reader_sees_what_the_adapter_declared_and_nothing_the_planner_said() -> None:
+async def test_wc236_r022_the_reader_sees_what_the_adapter_declared_and_nothing_the_planner_said() -> None:
     inputs = []
     for planner in (h.PlannerScript(plan=h.OBSERVED_PLANS[1]), h.well_behaved, h.PlannerScript(plan=[("WAIT", None)])):
         rig = h.Rig()
@@ -312,14 +333,24 @@ async def test_wc236_R022_the_reader_sees_what_the_adapter_declared_and_nothing_
         inputs.append([call.text for call in rig.llm.calls if call.stage == "reader"])
     assert inputs[0][0] == inputs[1][0] == inputs[2][0]  # the first message is read identically whatever the planner does
     for texts in inputs:
-        assert set(json.loads(texts[2])) == {"message", "language", "pointedPieceId", "openQuestion", "pieceStates", "known", "pieces"}
+        assert set(json.loads(texts[2])) == {
+            "message",
+            "language",
+            "pointedPieceId",
+            "openQuestion",
+            "pieceStates",
+            "known",
+            "pieces",
+        }
         assert "plannerAskId" not in texts[2] and "previous" not in json.loads(texts[2])
     payload = json.loads(inputs[0][2])
-    assert payload["pieceStates"]["where"] == "TOLD" and payload["known"]["where"] == "Pune"  # turn 2's input holds turn 1's result
+    assert (
+        payload["pieceStates"]["where"] == "TOLD" and payload["known"]["where"] == "Pune"
+    )  # turn 2's input holds turn 1's result
 
 
 # ------------------------------------------------------------ 3e: the composer (its fidelity check belongs to the expression stage, WP5)
-async def test_wc236_R022_the_composer_sees_only_the_adapters_draft_and_states_and_is_checked_for_form_and_safety() -> None:
+async def test_wc236_r022_the_composer_sees_only_the_adapters_draft_and_states_and_is_checked_for_form_and_safety() -> None:
     base_rig = h.Rig()
     base = await play(base_rig, MSGS[:3])
     drafts = [result.reply for result in base]
@@ -345,14 +376,16 @@ async def test_wc236_R022_the_composer_sees_only_the_adapters_draft_and_states_a
         outcomes[name] = results[2].reply
         notes = (rig.adapter_record(results[2]) or {}).get("notes", [])
         if name in ("guarantee", "link", "not_json", "empty"):
-            assert "STAGE_DEGRADED:composer:UNCERTAINTY" in notes  # the draft goes out and the record says the composer gave nothing usable
+            assert (
+                "STAGE_DEGRADED:composer:UNCERTAINTY" in notes
+            )  # the draft goes out and the record says the composer gave nothing usable
     assert outcomes["passthrough"] == drafts[2]
     assert outcomes["rewrite"] == "Thanks for that! " + drafts[2]
     assert all(outcomes[name] == drafts[2] for name in ("guarantee", "link", "not_json", "empty"))
 
 
 # ------------------------------------------------------------ the verdict: which stages change what the owner reads
-async def test_wc236_R022_stage_influence_by_ablation_on_five_messages() -> None:
+async def test_wc236_r022_stage_influence_by_ablation_on_five_messages() -> None:
     def composer(payload: dict) -> dict:
         return {"reply": "Thanks! " + payload["draftReply"]}
 
@@ -377,7 +410,9 @@ async def test_wc236_R022_stage_influence_by_ablation_on_five_messages() -> None
     differ = lambda other: sum(1 for a, b in zip(reference, other, strict=False) if a != b)  # noqa: E731
     assert differ(reader_removed) >= 1  # the reader changes what the owner reads
     assert differ(composer_removed) == 5  # the composer (when it rewrites) changes every reply
-    assert sum(1 for a, b in zip(composer_removed, passthrough, strict=False) if a != b) == 0  # and echoes the draft when it does not
+    assert (
+        sum(1 for a, b in zip(composer_removed, passthrough, strict=False) if a != b) == 0
+    )  # and echoes the draft when it does not
 
 
 # ------------------------------------------------------------ R020: a reader or composer that gave nothing says why
@@ -385,14 +420,16 @@ def degradations(rig: h.Rig, result: h.TurnResult) -> set[str]:
     return {note for note in (rig.adapter_record(result) or {}).get("notes", []) if note.startswith("STAGE_DEGRADED:")}
 
 
-async def test_wc236_R020_an_exhausted_allowance_is_told_as_entitlement_for_the_reader_and_the_composer() -> None:
+async def test_wc236_r020_an_exhausted_allowance_is_told_as_entitlement_for_the_reader_and_the_composer() -> None:
     rig = h.Rig(lot=1)  # the lot cannot cover any hold
     result = await rig.turn("We sell cakes to families")
     assert result.reply  # the owner still gets the agent's own reply
-    assert {"STAGE_DEGRADED:reader:ENTITLEMENT_EXHAUSTED", "STAGE_DEGRADED:composer:ENTITLEMENT_EXHAUSTED"} <= degradations(rig, result)
+    assert {"STAGE_DEGRADED:reader:ENTITLEMENT_EXHAUSTED", "STAGE_DEGRADED:composer:ENTITLEMENT_EXHAUSTED"} <= degradations(
+        rig, result
+    )
 
 
-async def test_wc236_R020_a_refused_pass_is_told_as_authority_and_a_raising_model_as_dependency_outage() -> None:
+async def test_wc236_r020_a_refused_pass_is_told_as_authority_and_a_raising_model_as_dependency_outage() -> None:
     rig = h.Rig()
 
     def refused(relationship_id: str, body: dict) -> dict:
@@ -407,7 +444,7 @@ async def test_wc236_R020_a_refused_pass_is_told_as_authority_and_a_raising_mode
     assert answered.reply and "STAGE_DEGRADED:composer:DEPENDENCY_OUTAGE" in degradations(down, answered)
 
 
-async def test_wc236_R020_an_answer_the_stage_could_not_use_is_uncertainty() -> None:
+async def test_wc236_r020_an_answer_the_stage_could_not_use_is_uncertainty() -> None:
     rig = h.Rig()
     rig.llm.reader = lambda payload: None  # a reply that is not a JSON object
     result = await rig.turn("We sell cakes to families")

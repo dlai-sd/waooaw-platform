@@ -37,4 +37,9 @@ def test_r009_ai_runtime_reads_back_an_override_over_its_environment_value() -> 
 
     row = switches.effective({"DMA_POLICY_CHECKS_ENABLED": "false"})["switches"]["dma_policy_checks_enabled"]
 
-    assert (row["value"], row["source"], row["staticValueStatus"], row["conflict"]) == ("true", "founder_override", "superseded", True)
+    assert (row["value"], row["source"], row["staticValueStatus"], row["conflict"]) == (
+        "true",
+        "founder_override",
+        "superseded",
+        True,
+    )

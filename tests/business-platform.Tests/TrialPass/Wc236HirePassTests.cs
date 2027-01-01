@@ -171,7 +171,12 @@ public sealed class Wc236HirePassTests
         );
         Assert.Contains(
             refused.Code,
-            new[] { TrialModelPassCodes.NotTrial, TrialModelPassCodes.NotEmployed, TrialModelPassCodes.LayerUnknown }
+            new[]
+            {
+                TrialModelPassCodes.NotTrial,
+                TrialModelPassCodes.NotEmployed,
+                TrialModelPassCodes.LayerUnknown,
+            }
         );
     }
 

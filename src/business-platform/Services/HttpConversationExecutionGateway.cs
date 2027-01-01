@@ -693,8 +693,13 @@ public sealed partial class HttpConversationExecutionGateway(
         error switch
         {
             ConversationStoppedException => false,
-            ConversationExecutionUnavailableException { Reason: ConversationRefusalReason.RuntimeRefused } => false,
-            ConversationExecutionUnavailableException or HttpRequestException or OperationCanceledException => true,
+            ConversationExecutionUnavailableException
+            {
+                Reason: ConversationRefusalReason.RuntimeRefused
+            } => false,
+            ConversationExecutionUnavailableException
+            or HttpRequestException
+            or OperationCanceledException => true,
             _ => false,
         };
 

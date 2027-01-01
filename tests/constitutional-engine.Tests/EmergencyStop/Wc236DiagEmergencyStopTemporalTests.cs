@@ -74,7 +74,11 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
         client.SetupGet(value => value.OutboundInterceptor).Returns(new SignalInterceptor(signal));
         client
             .Setup(value =>
-                value.GetWorkflowHandle(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())
+                value.GetWorkflowHandle(
+                    It.IsAny<string>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>()
+                )
             )
             .Returns(
                 (string id, string? runId, string? first) =>
@@ -106,14 +110,17 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
         var sessions = new[] { Guid.NewGuid(), Guid.NewGuid() };
         var service = Service(out var stops, temporal: null);
         var response = await service.TriggerEmergencyStop(Request(sessions), Context());
-        response.PendingSessions.Should().BeEquivalentTo(sessions.Select(value => value.ToString("D")));
+        response
+            .PendingSessions.Should()
+            .BeEquivalentTo(sessions.Select(value => value.ToString("D")));
         response.AffectedSessions.Should().HaveCount(2);
         response.EmergencyStopRecordId.Should().StartWith("EMERGENCY_STOP:");
         response.RecordedAt.Should().NotBeNull();
         await using var db = await stops.CreateDbContextAsync();
         var row = await db.EmergencyStopEvents.SingleAsync();
         row.TemporalSignalledAt.Should().BeNull();
-        row.AffectedSessionIds.Should().BeEquivalentTo(sessions.Select(value => value.ToString("D")));
+        row.AffectedSessionIds.Should()
+            .BeEquivalentTo(sessions.Select(value => value.ToString("D")));
     }
 
     [Fact]
@@ -192,7 +199,10 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
         program.Should().NotContainEquivalentOf("temporal");
     }
 
-    private static string Locate(string relative, [System.Runtime.CompilerServices.CallerFilePath] string source = "")
+    private static string Locate(
+        string relative,
+        [System.Runtime.CompilerServices.CallerFilePath] string source = ""
+    )
     {
         var directory = new DirectoryInfo(Path.GetDirectoryName(source)!);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, relative)))

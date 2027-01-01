@@ -84,7 +84,8 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         "admissionArtifactDigestEqualsTupleOciDigest": admission["runtimeAdapter"]["artifactDigest"] == tuple_["ociDigest"],
         "platformRequiresRunningImageDigestWhenSet": "AgentPackages:RequireRunningImageDigest" in _text(src["approvalService"]),
         "adapterChecksRunningImageDigest": "DMA_ARTIFACT_DIGEST" in _text(src["adapter"]),
-        "deploymentBindsImageDigest": "AgentPackages__ArtifactDigests__DIGITAL_MARKETING_LOCAL_SERVICE" in _text(src["imageBinding"]),
+        "deploymentBindsImageDigest": "AgentPackages__ArtifactDigests__DIGITAL_MARKETING_LOCAL_SERVICE"
+        in _text(src["imageBinding"]),
     }
 
     d3 = {
@@ -97,7 +98,10 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
             {skill["skillVersion"] for skill in admission["skillManifest"]}
             | {capability["skillVersion"] for capability in planner["capabilities"] if "skillVersion" in capability}
         ),
-        "specificationRevision": {"admission": identity["agentSpecification"]["version"], "tuple": tuple_["specificationRevision"]},
+        "specificationRevision": {
+            "admission": identity["agentSpecification"]["version"],
+            "tuple": tuple_["specificationRevision"],
+        },
         "manifestVersion": {"tuple": tuple_["manifestVersion"], "skillBlocks": blocks["manifestVersion"]},
         "protocolVersion": {"admission": admission["runtimeAdapter"]["protocolVersion"], "tuple": tuple_["wc115ProtocolVersion"]},
         "adapterVersion": {"tuple": tuple_["adapterVersion"]},
@@ -115,7 +119,9 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         "readerVersionsAcceptedByBusinessPlatform": sorted(
             int(value) for value in re.findall(r"ReaderLayerVersion\d*\s*=\s*(\d+)", _text(src["trialPassLayers"]))
         ),
-        "readerDefaultInProfessionalRuntime": (re.search(r'DEFAULT_READER_LAYER\s*=\s*"([^"]+)"', _text(src["readerDefault"])) or [None, None])[1],
+        "readerDefaultInProfessionalRuntime": (
+            re.search(r'DEFAULT_READER_LAYER\s*=\s*"([^"]+)"', _text(src["readerDefault"])) or [None, None]
+        )[1],
         "draftMarkerFiles": sorted(path.name for path in layers.glob("*.md") if "NOT DOMAIN REVIEWED" in _text(path)),
     }
 
@@ -131,9 +137,17 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         "defaultNotAdmitted": sorted({_primary(value) for value in default} - set(admitted_languages)),
     }
 
-    refs = sorted({skill["conversationOperation"]["modelPolicy"]["ref"] for skill in admission["skillManifest"] if "conversationOperation" in skill})
+    refs = sorted(
+        {
+            skill["conversationOperation"]["modelPolicy"]["ref"]
+            for skill in admission["skillManifest"]
+            if "conversationOperation" in skill
+        }
+    )
     allowed_providers = {
-        policy["ref"]: sorted(policy["content"]["allowedProviders"]) for policy in policies["modelPolicies"] if policy["ref"] in refs
+        policy["ref"]: sorted(policy["content"]["allowedProviders"])
+        for policy in policies["modelPolicies"]
+        if policy["ref"] in refs
     }
     cap_text = _text(src["aiRuntimeModelPolicyCap"])
     adapters = {

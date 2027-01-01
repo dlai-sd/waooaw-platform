@@ -285,7 +285,9 @@ async def test_r016_the_replacement_route_reuses_the_governed_inference_mechanis
     assert outcomes["SKILL_COMPLETION"][-1] is False
 
 
-async def test_r016_a_failed_scrub_refuses_the_conversation_reply_with_no_unscrubbed_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_r016_a_failed_scrub_refuses_the_conversation_reply_with_no_unscrubbed_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     import conversation_generation as module
 
     def broken(_text: str):

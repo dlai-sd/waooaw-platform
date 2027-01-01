@@ -57,9 +57,7 @@ def end_hire_enabled_from_environment() -> bool:
     return os.environ.get("TRIAL_END_HIRE_ENABLED", "").strip().lower() == "true"
 
 
-def hire_start(
-    provider_confirmed_at: datetime | None, now: datetime, mode: str = MODE_PROVIDER
-) -> tuple[datetime, str]:
+def hire_start(provider_confirmed_at: datetime | None, now: datetime, mode: str = MODE_PROVIDER) -> tuple[datetime, str]:
     """The provider's confirmation time, or the server time recorded as a fallback; a simulated confirmation is labelled as one."""
     if mode == MODE_SIMULATED:
         return as_utc(provider_confirmed_at or now), SOURCE_SIMULATED
@@ -155,20 +153,22 @@ async def recorded_hire_start(session: AsyncSession, payment_reference: str) -> 
         return None
     started_at = as_utc(row[1])
     trial_id = None if row[0] is None else uuid.UUID(str(row[0]))
-    offer = (
-        None
-        if trial_id is None
-        else offer_disclosure(as_utc(row[3]), as_utc(row[4]), started_at)
-    )
+    offer = None if trial_id is None else offer_disclosure(as_utc(row[3]), as_utc(row[4]), started_at)
     subscription = None if row[5] is None else uuid.UUID(str(row[5]))
     return HireConversion(
-        payment_reference, started_at, str(row[2]), trial_id, offer, True, subscription, str(row[6]), None if row[7] is None else str(row[7])
+        payment_reference,
+        started_at,
+        str(row[2]),
+        trial_id,
+        offer,
+        True,
+        subscription,
+        str(row[6]),
+        None if row[7] is None else str(row[7]),
     )
 
 
-async def _find_trial(
-    session: AsyncSession, customer_id: uuid.UUID, agent_type: str, trial_id: uuid.UUID | None
-):
+async def _find_trial(session: AsyncSession, customer_id: uuid.UUID, agent_type: str, trial_id: uuid.UUID | None):
     # The row lock makes two payments that name the same trial take turns, so one trial converts once.
     lock = " FOR UPDATE" if session.bind is not None and session.bind.dialect.name == "postgresql" else ""
     if trial_id is not None:
@@ -244,9 +244,9 @@ async def convert_for_payment(
             )
         elif str(trial[3]) == "ACTIVE":
             await session.execute(
-                text("UPDATE trial_allocations SET status = 'EXPIRED' WHERE trial_id = :trial_id AND status = 'ACTIVE'").bindparams(
-                    bindparam("trial_id", str(trial[0]), type_=_UUID)
-                )
+                text(
+                    "UPDATE trial_allocations SET status = 'EXPIRED' WHERE trial_id = :trial_id AND status = 'ACTIVE'"
+                ).bindparams(bindparam("trial_id", str(trial[0]), type_=_UUID))
             )
     await session.execute(
         text(
@@ -285,9 +285,7 @@ async def convert_for_payment(
     )
 
 
-async def hire_modes_for_trials(
-    session: AsyncSession, started_from: datetime, started_to: datetime
-) -> list[dict[str, str]]:
+async def hire_modes_for_trials(session: AsyncSession, started_from: datetime, started_to: datetime) -> list[dict[str, str]]:
     """Which confirmation mode started the hire of each trial that started in the window, so the board never mixes simulated hires into
     real ones. A hire belongs to the trial of the same customer and professional that started in the window, whether or not the hire
     linked it. No customer, payment reference or amount is returned."""
@@ -316,4 +314,3 @@ async def close_trial_entitlement(session: AsyncSession, customer_id: uuid.UUID,
 
     closed = await WalletLedger(session).close_lots_by_source(customer_id, "TRIAL_GRANT", f"trial:{trial_id}")
     return sum(receipt.expired_paise for receipt in closed)
-

@@ -50,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from wc176_capture_ddl import capture_ddl
 
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("payment_id", ["../orders", "pay_../orders", "https://attacker.invalid", "pay_id?expand=card"])
 async def test_razorpay_fetch_payment_rejects_non_opaque_identifiers(payment_id):
@@ -1212,9 +1213,7 @@ async def test_hire_preview_applies_an_explicit_registry_validated_coupon(monkey
     redis_client = AsyncMock()
     monkeypatch.setattr(payment_router.aioredis, "from_url", lambda *_args, **_kwargs: redis_client)
     promotions = MagicMock()
-    promotions.quote_versioned_coupon = AsyncMock(
-        side_effect=CouponError("COUPON_NOT_FOUND", 404, "no versioned coupon")
-    )
+    promotions.quote_versioned_coupon = AsyncMock(side_effect=CouponError("COUPON_NOT_FOUND", 404, "no versioned coupon"))
     promotions.validate_commercial_preview_coupon = AsyncMock(
         return_value=CouponValidation(
             valid=True,
@@ -1262,9 +1261,7 @@ async def test_hire_preview_prefers_the_versioned_goodwill_coupon(monkeypatch):
     monkeypatch.setattr(payment_router.aioredis, "from_url", lambda *_args, **_kwargs: redis_client)
     version_id = uuid.uuid4()
     promotions = MagicMock()
-    promotions.quote_versioned_coupon = AsyncMock(
-        return_value=SimpleNamespace(version_id=version_id, discount_paise=20000)
-    )
+    promotions.quote_versioned_coupon = AsyncMock(return_value=SimpleNamespace(version_id=version_id, discount_paise=20000))
     promotions.validate_commercial_preview_coupon = AsyncMock()
     monkeypatch.setattr(payment_router, "PromotionsService", lambda **_kwargs: promotions)
 

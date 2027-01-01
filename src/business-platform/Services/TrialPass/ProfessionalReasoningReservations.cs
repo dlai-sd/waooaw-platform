@@ -606,7 +606,16 @@ public sealed class BillingReasoningReservations(
         Guid executionId,
         ReasoningSpend? spend,
         CancellationToken ct
-    ) => CloseCoreAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, false, ct);
+    ) =>
+        CloseCoreAsync(
+            tenantId,
+            relationshipId,
+            idempotencyIdentity,
+            executionId,
+            spend,
+            false,
+            ct
+        );
 
     public Task CloseRetryableAsync(
         Guid tenantId,
@@ -615,7 +624,8 @@ public sealed class BillingReasoningReservations(
         Guid executionId,
         ReasoningSpend? spend,
         CancellationToken ct
-    ) => CloseCoreAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, true, ct);
+    ) =>
+        CloseCoreAsync(tenantId, relationshipId, idempotencyIdentity, executionId, spend, true, ct);
 
     private async Task CloseCoreAsync(
         Guid tenantId,

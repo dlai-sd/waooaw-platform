@@ -634,7 +634,9 @@ public sealed class PlatformProfessionalApprovalTests
 
         Assert.Null(admission);
         await using var db = factory.CreateDbContext();
-        Assert.Empty(await db.AgentAdmissions.Where(value => value.TenantId == tenant).ToListAsync());
+        Assert.Empty(
+            await db.AgentAdmissions.Where(value => value.TenantId == tenant).ToListAsync()
+        );
     }
 
     [Fact]

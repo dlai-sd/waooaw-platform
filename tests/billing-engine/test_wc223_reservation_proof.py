@@ -113,14 +113,14 @@ def route(wallet_db, monkeypatch):
 
     monkeypatch.setattr(spend_routes, "_verify", verified)
     monkeypatch.setattr(spend_routes, "get_session_factory", lambda: wallet_db)
-    monkeypatch.setattr(
-        spend_routes, "Settings", lambda: ON if state.enabled else SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=False)
-    )
+    monkeypatch.setattr(spend_routes, "Settings", lambda: ON if state.enabled else SimpleNamespace(TRIAL_SPEND_CAP_ENABLED=False))
     return state
 
 
 def _request():
-    return SimpleNamespace(headers={"X-Correlation-ID": "corr-1"}, method="POST", scope={}, app=SimpleNamespace(state=SimpleNamespace()))
+    return SimpleNamespace(
+        headers={"X-Correlation-ID": "corr-1"}, method="POST", scope={}, app=SimpleNamespace(state=SimpleNamespace())
+    )
 
 
 async def _ask(route, relationship, reservation):

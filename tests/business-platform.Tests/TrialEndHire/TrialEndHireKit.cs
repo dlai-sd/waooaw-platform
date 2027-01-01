@@ -82,19 +82,31 @@ internal sealed class FakeBilling : ITrialBillingReader
     public IReadOnlyList<TrialHireMode>? Modes { get; set; } = [];
     public int CeilingCalls { get; private set; }
 
-    public Task<IReadOnlyList<TrialHireMode>?> GetHireModesAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
-        Task.FromResult(Modes);
+    public Task<IReadOnlyList<TrialHireMode>?> GetHireModesAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken ct
+    ) => Task.FromResult(Modes);
 
-    public Task<TrialBillingStatus?> GetStatusAsync(Guid customerId, Guid trialId, CancellationToken ct) =>
-        Task.FromResult(Status);
+    public Task<TrialBillingStatus?> GetStatusAsync(
+        Guid customerId,
+        Guid trialId,
+        CancellationToken ct
+    ) => Task.FromResult(Status);
 
     public Task<HireReadiness?> GetHireReadinessAsync(string agentType, CancellationToken ct) =>
         Task.FromResult(Readiness);
 
-    public Task<HireStartRecord?> GetHireStartAsync(string paymentReference, CancellationToken ct) =>
-        Task.FromResult(Start);
+    public Task<HireStartRecord?> GetHireStartAsync(
+        string paymentReference,
+        CancellationToken ct
+    ) => Task.FromResult(Start);
 
-    public Task<TrialCeilingUsage?> GetCeilingAsync(long ceilingPaise, long firstSlicePaise, CancellationToken ct)
+    public Task<TrialCeilingUsage?> GetCeilingAsync(
+        long ceilingPaise,
+        long firstSlicePaise,
+        CancellationToken ct
+    )
     {
         CeilingCalls++;
         return Task.FromResult<TrialCeilingUsage?>(
@@ -115,11 +127,21 @@ internal sealed class FakeBindings : ITrialBindingLookup
 {
     public List<TrialBinding> Items { get; } = [];
 
-    public Task<TrialBinding?> ByRelationshipAsync(Guid tenantId, Guid relationshipId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.RelationshipId == relationshipId));
+    public Task<TrialBinding?> ByRelationshipAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) =>
+        Task.FromResult(
+            Items.FirstOrDefault(item =>
+                item.TenantId == tenantId && item.RelationshipId == relationshipId
+            )
+        );
 
     public Task<TrialBinding?> ByTrialAsync(Guid tenantId, Guid trialId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId));
+        Task.FromResult(
+            Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId)
+        );
 }
 
 internal sealed class MemoryHireLinks : ITrialHireLinkStore
@@ -131,7 +153,10 @@ internal sealed class MemoryHireLinks : ITrialHireLinkStore
         if (
             Items.Any(item =>
                 item.TenantId == link.TenantId
-                && (item.HireRelationshipId == link.HireRelationshipId || item.TrialId == link.TrialId)
+                && (
+                    item.HireRelationshipId == link.HireRelationshipId
+                    || item.TrialId == link.TrialId
+                )
             )
         )
             return Task.FromResult(false);
@@ -139,9 +164,18 @@ internal sealed class MemoryHireLinks : ITrialHireLinkStore
         return Task.FromResult(true);
     }
 
-    public Task<bool> MarkCarryCompletedAsync(Guid tenantId, Guid hireRelationshipId, DateTimeOffset at, CancellationToken ct)
+    public Task<bool> MarkCarryCompletedAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
     {
-        var index = Items.FindIndex(item => item.TenantId == tenantId && item.HireRelationshipId == hireRelationshipId && item.CarryCompletedAt is null);
+        var index = Items.FindIndex(item =>
+            item.TenantId == tenantId
+            && item.HireRelationshipId == hireRelationshipId
+            && item.CarryCompletedAt is null
+        );
         if (index < 0)
             return Task.FromResult(false);
         Items[index] = Items[index] with { CarryCompletedAt = at };
@@ -149,15 +183,31 @@ internal sealed class MemoryHireLinks : ITrialHireLinkStore
     }
 
     public Task<IReadOnlyList<TrialHireLink>> PendingCarryAsync(int limit, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<TrialHireLink>>(Items.Where(item => item.CarryCompletedAt is null).Take(limit).ToArray());
+        Task.FromResult<IReadOnlyList<TrialHireLink>>(
+            Items.Where(item => item.CarryCompletedAt is null).Take(limit).ToArray()
+        );
 
-    public Task<TrialHireLink?> ByHireAsync(Guid tenantId, Guid hireRelationshipId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.HireRelationshipId == hireRelationshipId));
+    public Task<TrialHireLink?> ByHireAsync(
+        Guid tenantId,
+        Guid hireRelationshipId,
+        CancellationToken ct
+    ) =>
+        Task.FromResult(
+            Items.FirstOrDefault(item =>
+                item.TenantId == tenantId && item.HireRelationshipId == hireRelationshipId
+            )
+        );
 
     public Task<TrialHireLink?> ByTrialAsync(Guid tenantId, Guid trialId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId));
+        Task.FromResult(
+            Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId)
+        );
 
-    public Task<IReadOnlyList<TrialHireLink>> ListAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
+    public Task<IReadOnlyList<TrialHireLink>> ListAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken ct
+    ) =>
         Task.FromResult<IReadOnlyList<TrialHireLink>>(
             Items.Where(item => item.LinkedAt >= from && item.LinkedAt < to).ToArray()
         );
@@ -190,7 +240,10 @@ internal sealed class MemoryCarryOver : ICarryOverStore
         CancellationToken ct
     ) =>
         Task.FromResult<IReadOnlyList<(string Kind, string SourceRef)>>(
-            Items.Where(item => item.Hire == hireRelationshipId).Select(item => (item.Kind, item.Ref)).ToArray()
+            Items
+                .Where(item => item.Hire == hireRelationshipId)
+                .Select(item => (item.Kind, item.Ref))
+                .ToArray()
         );
 }
 
@@ -200,21 +253,48 @@ internal sealed class MemoryRetentionStore : ITrialRetentionStore
 
     public Task<bool> MarkAsync(TrialRetentionMark mark, CancellationToken ct)
     {
-        if (Items.Any(item => item.TenantId == mark.TenantId && item.TrialRelationshipId == mark.TrialRelationshipId))
+        if (
+            Items.Any(item =>
+                item.TenantId == mark.TenantId
+                && item.TrialRelationshipId == mark.TrialRelationshipId
+            )
+        )
             return Task.FromResult(false);
         Items.Add(mark);
         return Task.FromResult(true);
     }
 
-    public Task<TrialRetentionMark?> GetAsync(Guid tenantId, Guid trialRelationshipId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialRelationshipId == trialRelationshipId));
+    public Task<TrialRetentionMark?> GetAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        CancellationToken ct
+    ) =>
+        Task.FromResult(
+            Items.FirstOrDefault(item =>
+                item.TenantId == tenantId && item.TrialRelationshipId == trialRelationshipId
+            )
+        );
 
-    public Task<TrialRetentionMark?> GetByTrialAsync(Guid tenantId, Guid trialId, CancellationToken ct) =>
-        Task.FromResult(Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId));
+    public Task<TrialRetentionMark?> GetByTrialAsync(
+        Guid tenantId,
+        Guid trialId,
+        CancellationToken ct
+    ) =>
+        Task.FromResult(
+            Items.FirstOrDefault(item => item.TenantId == tenantId && item.TrialId == trialId)
+        );
 
-    public Task SetStateAsync(Guid tenantId, Guid trialRelationshipId, string state, DateTimeOffset at, CancellationToken ct)
+    public Task SetStateAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        string state,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
     {
-        var index = Items.FindIndex(item => item.TenantId == tenantId && item.TrialRelationshipId == trialRelationshipId);
+        var index = Items.FindIndex(item =>
+            item.TenantId == tenantId && item.TrialRelationshipId == trialRelationshipId
+        );
         if (index >= 0)
             Items[index] = Items[index] with
             {
@@ -224,9 +304,16 @@ internal sealed class MemoryRetentionStore : ITrialRetentionStore
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<TrialRetentionMark>> DueAsync(DateTimeOffset now, int limit, CancellationToken ct) =>
+    public Task<IReadOnlyList<TrialRetentionMark>> DueAsync(
+        DateTimeOffset now,
+        int limit,
+        CancellationToken ct
+    ) =>
         Task.FromResult<IReadOnlyList<TrialRetentionMark>>(
-            Items.Where(item => item.State == TrialRetentionStates.Retained && item.RetainUntil <= now)
+            Items
+                .Where(item =>
+                    item.State == TrialRetentionStates.Retained && item.RetainUntil <= now
+                )
                 .OrderBy(item => item.RetainUntil)
                 .Take(limit)
                 .ToArray()
@@ -255,7 +342,9 @@ internal sealed class MemoryQueue : ITrialQueueStore
         return Task.FromResult(
             mine is null
                 ? 1
-                : Items.Count(item => item.Status == TrialQueueStatuses.Queued && item.QueuedAt < mine.QueuedAt) + 1
+                : Items.Count(item =>
+                    item.Status == TrialQueueStatuses.Queued && item.QueuedAt < mine.QueuedAt
+                ) + 1
         );
     }
 
@@ -265,14 +354,28 @@ internal sealed class MemoryQueue : ITrialQueueStore
     public Task<int> CountReadyAsync(CancellationToken ct) =>
         Task.FromResult(Items.Count(item => item.Status == TrialQueueStatuses.Ready));
 
-    public Task<IReadOnlyList<TrialQueueEntry>> OldestQueuedAsync(int limit, CancellationToken ct) =>
+    public Task<IReadOnlyList<TrialQueueEntry>> OldestQueuedAsync(
+        int limit,
+        CancellationToken ct
+    ) =>
         Task.FromResult<IReadOnlyList<TrialQueueEntry>>(
-            Items.Where(item => item.Status == TrialQueueStatuses.Queued).OrderBy(item => item.QueuedAt).Take(limit).ToArray()
+            Items
+                .Where(item => item.Status == TrialQueueStatuses.Queued)
+                .OrderBy(item => item.QueuedAt)
+                .Take(limit)
+                .ToArray()
         );
 
-    public Task<IReadOnlyList<TrialQueueEntry>> ExpiredAsync(DateTimeOffset now, int limit, CancellationToken ct) =>
+    public Task<IReadOnlyList<TrialQueueEntry>> ExpiredAsync(
+        DateTimeOffset now,
+        int limit,
+        CancellationToken ct
+    ) =>
         Task.FromResult<IReadOnlyList<TrialQueueEntry>>(
-            Items.Where(item => item.Status == TrialQueueStatuses.Queued && item.ExpiresAt <= now).Take(limit).ToArray()
+            Items
+                .Where(item => item.Status == TrialQueueStatuses.Queued && item.ExpiresAt <= now)
+                .Take(limit)
+                .ToArray()
         );
 
     public Task MarkAsync(Guid queueId, string status, DateTimeOffset at, CancellationToken ct)
@@ -288,16 +391,33 @@ internal sealed class MemoryFunnel : ITrialFunnelStore
 {
     public List<(string Name, string Step, string? Domain, string? Path)> Items { get; } = [];
 
-    public Task AppendAsync(string eventName, string step, string? domainTag, string? pathTag, DateTimeOffset at, CancellationToken ct)
+    public Task AppendAsync(
+        string eventName,
+        string step,
+        string? domainTag,
+        string? pathTag,
+        DateTimeOffset at,
+        CancellationToken ct
+    )
     {
         Items.Add((eventName, step, domainTag, pathTag));
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<FunnelCount>> CountAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
+    public Task<IReadOnlyList<FunnelCount>> CountAsync(
+        DateTimeOffset from,
+        DateTimeOffset to,
+        CancellationToken ct
+    ) =>
         Task.FromResult<IReadOnlyList<FunnelCount>>(
-            Items.GroupBy(item => (item.Name, item.Step, item.Path))
-                .Select(group => new FunnelCount(group.Key.Name, group.Key.Step, group.Key.Path, group.Count()))
+            Items
+                .GroupBy(item => (item.Name, item.Step, item.Path))
+                .Select(group => new FunnelCount(
+                    group.Key.Name,
+                    group.Key.Step,
+                    group.Key.Path,
+                    group.Count()
+                ))
                 .ToArray()
         );
 }
@@ -306,7 +426,12 @@ internal sealed class FakeErasure : ITrialErasure
 {
     public List<(Guid Tenant, Guid Relationship, string RequestedBy)> Calls { get; } = [];
 
-    public Task<int> EraseAsync(Guid tenantId, Guid trialRelationshipId, string requestedBy, CancellationToken ct)
+    public Task<int> EraseAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        string requestedBy,
+        CancellationToken ct
+    )
     {
         Calls.Add((tenantId, trialRelationshipId, requestedBy));
         return Task.FromResult(1);
@@ -315,14 +440,20 @@ internal sealed class FakeErasure : ITrialErasure
 
 internal sealed class FakePreviews(params string[] refs) : ITrialPreviewSource
 {
-    public Task<IReadOnlyList<string>> RefsAsync(Guid tenantId, Guid trialRelationshipId, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<string>>(refs);
+    public Task<IReadOnlyList<string>> RefsAsync(
+        Guid tenantId,
+        Guid trialRelationshipId,
+        CancellationToken ct
+    ) => Task.FromResult<IReadOnlyList<string>>(refs);
 }
 
 internal sealed class FakeEvidence(StoryEvidence evidence) : IStoryEvidenceSource
 {
-    public Task<StoryEvidence> ReadAsync(Guid tenantId, Guid relationshipId, CancellationToken ct) =>
-        Task.FromResult(evidence);
+    public Task<StoryEvidence> ReadAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) => Task.FromResult(evidence);
 }
 
 internal sealed class FakeGoalPort : IHireGoalPort
@@ -331,11 +462,18 @@ internal sealed class FakeGoalPort : IHireGoalPort
     public List<HirePlanGoal> Goals { get; } = [];
     public List<(Guid Key, string WorkspaceVersion, Guid GoalId)> Verified { get; } = [];
 
-    public Task<HireRelationshipState?> RelationshipAsync(Guid tenantId, Guid relationshipId, CancellationToken ct) =>
+    public Task<HireRelationshipState?> RelationshipAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) =>
         Task.FromResult<HireRelationshipState?>(new HireRelationshipState(State, "relationship-7"));
 
-    public Task<IReadOnlyList<HirePlanGoal>> GoalsAsync(Guid tenantId, Guid relationshipId, CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<HirePlanGoal>>(Goals.ToArray());
+    public Task<IReadOnlyList<HirePlanGoal>> GoalsAsync(
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken ct
+    ) => Task.FromResult<IReadOnlyList<HirePlanGoal>>(Goals.ToArray());
 
     public Task VerifyAsync(
         Guid tenantId,

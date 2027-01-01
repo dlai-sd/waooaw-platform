@@ -256,8 +256,8 @@ public sealed class TrialHireLinkService(
         Guid hireRelationshipId,
         CancellationToken cancellationToken
     ) =>
-        await links.ByHireAsync(tenantId, hireRelationshipId, cancellationToken) is
-        { CarryCompletedAt: null };
+        await links.ByHireAsync(tenantId, hireRelationshipId, cancellationToken)
+            is { CarryCompletedAt: null };
 
     /// <summary>
     /// Finishes the carry-over of a hire whose earlier run stopped halfway. Keyed by the hire relationship; every item is carried once, so what was
@@ -440,7 +440,10 @@ public sealed class TrialCarryOverHostedService(
                     .ServiceProvider.GetRequiredService<TrialHireLinkService>()
                     .HealPendingAsync(BatchSize, stoppingToken);
                 if (healed > 0)
-                    logger.LogInformation("The trial carry-over sweep finished {Count} hires.", healed);
+                    logger.LogInformation(
+                        "The trial carry-over sweep finished {Count} hires.",
+                        healed
+                    );
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

@@ -36,19 +36,35 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     : Wc236ConvBase(db),
         IClassFixture<Wc236DiagConversionFixture>
 {
-    private sealed class StatusOwners(Dictionary<Guid, string> statuses) : IRelationshipTrialOwnerGateway
+    private sealed class StatusOwners(Dictionary<Guid, string> statuses)
+        : IRelationshipTrialOwnerGateway
     {
         public List<Guid> Asked { get; } = [];
 
         public bool IsConfigured => true;
 
-        public Task<WbeTrialEntitlement?> StartWbeTrialAsync(Guid c, string t, string v, Guid r, Guid k, CancellationToken ct, TrialIdentityContext? x = null) =>
-            Task.FromResult<WbeTrialEntitlement?>(null);
+        public Task<WbeTrialEntitlement?> StartWbeTrialAsync(
+            Guid c,
+            string t,
+            string v,
+            Guid r,
+            Guid k,
+            CancellationToken ct,
+            TrialIdentityContext? x = null
+        ) => Task.FromResult<WbeTrialEntitlement?>(null);
 
-        public Task<WbeTrialStatus?> GetWbeTrialStatusAsync(Guid customerId, Guid trialId, CancellationToken ct)
+        public Task<WbeTrialStatus?> GetWbeTrialStatusAsync(
+            Guid customerId,
+            Guid trialId,
+            CancellationToken ct
+        )
         {
             Asked.Add(trialId);
-            return Task.FromResult(statuses.TryGetValue(trialId, out var status) ? new WbeTrialStatus(trialId, status) : null);
+            return Task.FromResult(
+                statuses.TryGetValue(trialId, out var status)
+                    ? new WbeTrialStatus(trialId, status)
+                    : null
+            );
         }
 
         public Task<PrTrialWorkflow?> StartPrTrialAsync(
@@ -76,7 +92,10 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         );
     }
 
-    private (TrialEndService Service, Kits.MemoryFunnel Funnel) EndService(StatusOwners owners, bool endHire = true)
+    private (TrialEndService Service, Kits.MemoryFunnel Funnel) EndService(
+        StatusOwners owners,
+        bool endHire = true
+    )
     {
         var factory = RelationshipFactory();
         var clock = new Wc225Clock(Now);
@@ -94,12 +113,24 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         var service = new TrialEndService(
             factory,
             owners,
-            new EmploymentRelationshipService(factory, new RecordingRelationshipConstitutionalGateway(), NullLogger<EmploymentRelationshipService>.Instance),
-            new AlertPolicyService(factory, Options.Create(new AlertDeliveryOptions()), new UnavailableProactiveAllowance(), new ClosedAlertWhatsAppSender(), clock),
+            new EmploymentRelationshipService(
+                factory,
+                new RecordingRelationshipConstitutionalGateway(),
+                NullLogger<EmploymentRelationshipService>.Instance
+            ),
+            new AlertPolicyService(
+                factory,
+                Options.Create(new AlertDeliveryOptions()),
+                new UnavailableProactiveAllowance(),
+                new ClosedAlertWhatsAppSender(),
+                clock
+            ),
             Kits.Kit.Retention(90),
             clock,
             NullLogger<TrialEndService>.Instance,
-            endHire ? Kits.Kit.Config((TrialEndHireSwitches.EndHireKey, "true")) : Kits.Kit.Config(),
+            endHire
+                ? Kits.Kit.Config((TrialEndHireSwitches.EndHireKey, "true"))
+                : Kits.Kit.Config(),
             retention,
             new PostgresTrialHireLinkStore(connection)
         );
@@ -109,7 +140,11 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     private async Task<EmploymentRelationshipState> StateOfAsync(Guid relationship)
     {
         await using var context = RelationshipFactory().CreateDbContext();
-        return (await context.EmploymentRelationships.AsNoTracking().SingleAsync(value => value.RelationshipId == relationship)).State;
+        return (
+            await context
+                .EmploymentRelationships.AsNoTracking()
+                .SingleAsync(value => value.RelationshipId == relationship)
+        ).State;
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
@@ -125,7 +160,13 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         await ResetAsync();
         var tenant = Guid.NewGuid();
         var (relationship, trialId) = (Guid.NewGuid(), Guid.NewGuid());
-        await SeedRelationshipAsync(tenant, relationship, EmploymentRelationshipState.TrialActive, trialId, Now.AddDays(-1));
+        await SeedRelationshipAsync(
+            tenant,
+            relationship,
+            EmploymentRelationshipState.TrialActive,
+            trialId,
+            Now.AddDays(-1)
+        );
         var owners = new StatusOwners(new() { [trialId] = "CONVERTED" });
         var (service, _) = EndService(owners);
 
@@ -135,7 +176,13 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
 
         Assert.Equal(EmploymentRelationshipState.Configuring, await StateOfAsync(relationship));
         Assert.Equal([trialId], owners.Asked);
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND state = 'RETAINED'", ("r", relationship)));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND state = 'RETAINED'",
+                ("r", relationship)
+            )
+        );
     }
 
     // R005 (desired behaviour; was the prediction that 25 converted trials ahead of an expired one starve it): converted trials leave the trial state when they are closed, so an
@@ -154,11 +201,25 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
                 var (trial, relationship) = (Guid.NewGuid(), Guid.NewGuid());
                 convertedIds[trial] = "CONVERTED";
                 convertedRelationships.Add(relationship);
-                await SeedRelationshipAsync(tenant, relationship, EmploymentRelationshipState.TrialActive, trial, Now.AddDays(-40).AddDays(i));
+                await SeedRelationshipAsync(
+                    tenant,
+                    relationship,
+                    EmploymentRelationshipState.TrialActive,
+                    trial,
+                    Now.AddDays(-40).AddDays(i)
+                );
             }
             var (expiredRelationship, expiredTrial) = (Guid.NewGuid(), Guid.NewGuid());
-            await SeedRelationshipAsync(tenant, expiredRelationship, EmploymentRelationshipState.TrialActive, expiredTrial, Now.AddHours(-1));
-            var owners = new StatusOwners(new Dictionary<Guid, string>(convertedIds) { [expiredTrial] = "EXPIRED" });
+            await SeedRelationshipAsync(
+                tenant,
+                expiredRelationship,
+                EmploymentRelationshipState.TrialActive,
+                expiredTrial,
+                Now.AddHours(-1)
+            );
+            var owners = new StatusOwners(
+                new Dictionary<Guid, string>(convertedIds) { [expiredTrial] = "EXPIRED" }
+            );
             var (service, _) = EndService(owners);
 
             var first = await service.EndDueTrialsAsync(default);
@@ -166,10 +227,22 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
 
             // 25 ahead fill the first batch (the expired trial is the 26th) and the second poll reaches it; with 24 ahead it is in the first batch.
             Assert.Equal(converted == 25 ? (25, 1) : (25, 0), (first, second));
-            Assert.Equal(EmploymentRelationshipState.Configuring, await StateOfAsync(expiredRelationship));
-            Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND state = 'RETAINED'", ("r", expiredRelationship)));
+            Assert.Equal(
+                EmploymentRelationshipState.Configuring,
+                await StateOfAsync(expiredRelationship)
+            );
+            Assert.Equal(
+                1,
+                await CountAsync(
+                    "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND state = 'RETAINED'",
+                    ("r", expiredRelationship)
+                )
+            );
             foreach (var relationship in convertedRelationships)
-                Assert.Equal(EmploymentRelationshipState.Configuring, await StateOfAsync(relationship));
+                Assert.Equal(
+                    EmploymentRelationshipState.Configuring,
+                    await StateOfAsync(relationship)
+                );
             Assert.Equal(converted, owners.Asked.Count(id => convertedIds.ContainsKey(id)));
         }
     }
@@ -182,19 +255,57 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         await ResetAsync();
         var tenant = Guid.NewGuid();
         var (relationship, trialId, hire) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        await SeedRelationshipAsync(tenant, relationship, EmploymentRelationshipState.TrialActive, trialId, Now.AddDays(5));
-        await new PostgresTrialHireLinkStore(Db.ConnectionFor()).AddAsync(new TrialHireLink(tenant, hire, trialId, relationship, TrialHireLinkKinds.Conversion, Now.AddDays(-1)), default);
+        await SeedRelationshipAsync(
+            tenant,
+            relationship,
+            EmploymentRelationshipState.TrialActive,
+            trialId,
+            Now.AddDays(5)
+        );
+        await new PostgresTrialHireLinkStore(Db.ConnectionFor()).AddAsync(
+            new TrialHireLink(
+                tenant,
+                hire,
+                trialId,
+                relationship,
+                TrialHireLinkKinds.Conversion,
+                Now.AddDays(-1)
+            ),
+            default
+        );
         var owners = new StatusOwners(new() { [trialId] = "CONVERTED" });
         var (service, _) = EndService(owners);
 
         Assert.Equal(1, await service.EndDueTrialsAsync(default));
 
         Assert.Equal(EmploymentRelationshipState.Configuring, await StateOfAsync(relationship));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r", ("r", relationship)));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r",
+                ("r", relationship)
+            )
+        );
         // A linked trial Billing still calls ACTIVE (the hire has not paid yet) is left as it is.
         var (waiting, waitingTrial, waitingHire) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
-        await SeedRelationshipAsync(tenant, waiting, EmploymentRelationshipState.TrialActive, waitingTrial, Now.AddDays(5));
-        await new PostgresTrialHireLinkStore(Db.ConnectionFor()).AddAsync(new TrialHireLink(tenant, waitingHire, waitingTrial, waiting, TrialHireLinkKinds.Conversion, Now.AddHours(-2)), default);
+        await SeedRelationshipAsync(
+            tenant,
+            waiting,
+            EmploymentRelationshipState.TrialActive,
+            waitingTrial,
+            Now.AddDays(5)
+        );
+        await new PostgresTrialHireLinkStore(Db.ConnectionFor()).AddAsync(
+            new TrialHireLink(
+                tenant,
+                waitingHire,
+                waitingTrial,
+                waiting,
+                TrialHireLinkKinds.Conversion,
+                Now.AddHours(-2)
+            ),
+            default
+        );
         var (still, _) = EndService(new StatusOwners(new() { [waitingTrial] = "ACTIVE" }));
         Assert.Equal(0, await still.EndDueTrialsAsync(default));
         Assert.Equal(EmploymentRelationshipState.TrialActive, await StateOfAsync(waiting));
@@ -209,40 +320,87 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         var tenant = Guid.NewGuid();
         var (trialRelationship, trialId, hire) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         // The lifecycle check reads the real clock, so the expiry is relative to now.
-        await SeedRelationshipAsync(tenant, trialRelationship, EmploymentRelationshipState.TrialActive, trialId, DateTimeOffset.UtcNow.AddDays(5));
+        await SeedRelationshipAsync(
+            tenant,
+            trialRelationship,
+            EmploymentRelationshipState.TrialActive,
+            trialId,
+            DateTimeOffset.UtcNow.AddDays(5)
+        );
         await SeedRelationshipAsync(tenant, hire, EmploymentRelationshipState.Active);
         var (service, _) = EndService(new StatusOwners(new Dictionary<Guid, string>()));
         await using (var context = RelationshipFactory().CreateDbContext())
         {
-            var open = await context.EmploymentRelationships.AsNoTracking().SingleAsync(value => value.RelationshipId == trialRelationship);
-            Assert.Null((await ConversationSkillCatalogue.CheckTrialLifecycleAsync(context, open, default)).ReasonCode);
+            var open = await context
+                .EmploymentRelationships.AsNoTracking()
+                .SingleAsync(value => value.RelationshipId == trialRelationship);
+            Assert.Null(
+                (
+                    await ConversationSkillCatalogue.CheckTrialLifecycleAsync(
+                        context,
+                        open,
+                        default
+                    )
+                ).ReasonCode
+            );
         }
 
-        Assert.True(await service.CloseConvertedTrialAsync(tenant, trialRelationship, trialId, default));
-        Assert.True(await service.CloseConvertedTrialAsync(tenant, trialRelationship, trialId, default));
+        Assert.True(
+            await service.CloseConvertedTrialAsync(tenant, trialRelationship, trialId, default)
+        );
+        Assert.True(
+            await service.CloseConvertedTrialAsync(tenant, trialRelationship, trialId, default)
+        );
 
         await using var after = RelationshipFactory().CreateDbContext();
-        var closed = await after.EmploymentRelationships.AsNoTracking().SingleAsync(value => value.RelationshipId == trialRelationship);
-        Assert.Equal(ConversationSkillReason.NotTrialActive, (await ConversationSkillCatalogue.CheckTrialLifecycleAsync(after, closed, default)).ReasonCode);
+        var closed = await after
+            .EmploymentRelationships.AsNoTracking()
+            .SingleAsync(value => value.RelationshipId == trialRelationship);
+        Assert.Equal(
+            ConversationSkillReason.NotTrialActive,
+            (
+                await ConversationSkillCatalogue.CheckTrialLifecycleAsync(after, closed, default)
+            ).ReasonCode
+        );
         Assert.Equal(EmploymentRelationshipState.Active, await StateOfAsync(hire));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r", ("r", trialRelationship)));
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r",
+                ("r", trialRelationship)
+            )
+        );
     }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     // Scenario 4: hire readiness
     // ------------------------------------------------------------------------------------------------------------------------------------
 
-    private async Task<OperationalMandateResolverTests.Fixture> HireFixtureAsync(string goalStatus, bool verifiedDecision)
+    private async Task<OperationalMandateResolverTests.Fixture> HireFixtureAsync(
+        string goalStatus,
+        bool verifiedDecision
+    )
     {
-        var fixture = await OperationalMandateResolverTests.CreateFixtureAsync(database: RelationshipFactory());
+        var fixture = await OperationalMandateResolverTests.CreateFixtureAsync(
+            database: RelationshipFactory()
+        );
         await using var context = RelationshipFactory().CreateDbContext();
-        await context.Database.ExecuteSqlRawAsync("UPDATE business.relationship_goals SET status = {0} WHERE relationship_id = {1}", goalStatus, fixture.RelationshipId);
+        await context.Database.ExecuteSqlRawAsync(
+            "UPDATE business.relationship_goals SET status = {0} WHERE relationship_id = {1}",
+            goalStatus,
+            fixture.RelationshipId
+        );
         if (!verifiedDecision)
-            await context.Database.ExecuteSqlRawAsync("DELETE FROM business.relationship_goal_decisions WHERE relationship_id = {0}", fixture.RelationshipId);
+            await context.Database.ExecuteSqlRawAsync(
+                "DELETE FROM business.relationship_goal_decisions WHERE relationship_id = {0}",
+                fixture.RelationshipId
+            );
         return fixture;
     }
 
-    private static Task<OperationalMandateV1> ResolveAsync(OperationalMandateResolverTests.Fixture fixture) =>
+    private static Task<OperationalMandateV1> ResolveAsync(
+        OperationalMandateResolverTests.Fixture fixture
+    ) =>
         new OperationalMandateResolver(fixture.Factory).ResolveAsync(
             fixture.TenantId,
             fixture.ParticipantId,
@@ -264,14 +422,29 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         Assert.Equal("LIVE", resolved.EngagementMode);
         Assert.Equal("ACTIVE", resolved.RelationshipLifecycle);
 
-        foreach (var (status, decision) in new[] { ("PROPOSED", false), ("PROPOSED", true), ("ACCEPTED", false), ("EDITED", true), ("REJECTED", true) })
+        foreach (
+            var (status, decision) in new[]
+            {
+                ("PROPOSED", false),
+                ("PROPOSED", true),
+                ("ACCEPTED", false),
+                ("EDITED", true),
+                ("REJECTED", true),
+            }
+        )
         {
             var hire = await HireFixtureAsync(status, decision);
-            var refusal = await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() => ResolveAsync(hire));
+            var refusal = await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+                ResolveAsync(hire)
+            );
             Assert.Equal(ConversationRefusalReason.GoalNotVerified, refusal.Reason);
         }
         // Confirmation accepts a PROPOSED goal in the same save as the decision, without touching the goal version.
-        var service = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/RelationshipConfigurationService.cs"));
+        var service = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/RelationshipConfigurationService.cs"
+            )
+        );
         Assert.Contains("goal.Status = \"ACCEPTED\"", service, StringComparison.Ordinal);
         Assert.DoesNotContain("item.Status = \"ACTIVE\"", service, StringComparison.Ordinal);
     }
@@ -280,18 +453,44 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     [Fact]
     public async Task R021_the_real_goal_status_constraint_accepts_the_word_the_mandate_resolver_requires()
     {
-        var init = File.ReadAllText(RepositoryPaths.Resolve("infrastructure/postgres/init/20b-ae01-context-configuration.sql"));
-        var list = Regex.Match(init, @"relationship_goals_status_check\s*CHECK \(status IN \(([^)]*)\)\)").Groups[1].Value;
+        var init = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "infrastructure/postgres/init/20b-ae01-context-configuration.sql"
+            )
+        );
+        var list = Regex
+            .Match(init, @"relationship_goals_status_check\s*CHECK \(status IN \(([^)]*)\)\)")
+            .Groups[1]
+            .Value;
         Assert.Equal("'PROPOSED', 'ACCEPTED', 'EDITED', 'REJECTED', 'DEFERRED', 'RETIRED'", list);
-        var resolver = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/OperationalMandateResolver.cs"));
-        Assert.Matches(@"RelationshipGoals\.AsNoTracking\(\)\s*\.SingleOrDefaultAsync\([^;]*value\.Status == ""ACCEPTED""", resolver);
-        Assert.DoesNotMatch(@"RelationshipGoals\.AsNoTracking\(\)\s*\.SingleOrDefaultAsync\([^;]*value\.Status == ""ACTIVE""", resolver);
+        var resolver = File.ReadAllText(
+            RepositoryPaths.Resolve("src/business-platform/Services/OperationalMandateResolver.cs")
+        );
+        Assert.Matches(
+            @"RelationshipGoals\.AsNoTracking\(\)\s*\.SingleOrDefaultAsync\([^;]*value\.Status == ""ACCEPTED""",
+            resolver
+        );
+        Assert.DoesNotMatch(
+            @"RelationshipGoals\.AsNoTracking\(\)\s*\.SingleOrDefaultAsync\([^;]*value\.Status == ""ACTIVE""",
+            resolver
+        );
 
         await using var connection = new NpgsqlConnection(Db.ConnectionFor());
         await connection.OpenAsync();
-        await Wc236DiagConversionFixture.ExecuteAsync(connection, $"CREATE TEMP TABLE goal_status_probe (status varchar(16) NOT NULL CHECK (status IN ({list})))");
-        await Wc236DiagConversionFixture.ExecuteAsync(connection, "INSERT INTO goal_status_probe VALUES ('PROPOSED'), ('ACCEPTED')");
-        var refused = await Assert.ThrowsAsync<PostgresException>(() => Wc236DiagConversionFixture.ExecuteAsync(connection, "INSERT INTO goal_status_probe VALUES ('ACTIVE')"));
+        await Wc236DiagConversionFixture.ExecuteAsync(
+            connection,
+            $"CREATE TEMP TABLE goal_status_probe (status varchar(16) NOT NULL CHECK (status IN ({list})))"
+        );
+        await Wc236DiagConversionFixture.ExecuteAsync(
+            connection,
+            "INSERT INTO goal_status_probe VALUES ('PROPOSED'), ('ACCEPTED')"
+        );
+        var refused = await Assert.ThrowsAsync<PostgresException>(() =>
+            Wc236DiagConversionFixture.ExecuteAsync(
+                connection,
+                "INSERT INTO goal_status_probe VALUES ('ACTIVE')"
+            )
+        );
         Assert.Equal("23514", refused.SqlState);
     }
 
@@ -300,13 +499,23 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     [Fact]
     public void R021_the_customer_is_told_to_confirm_a_goal_when_the_goal_is_not_verified()
     {
-        var title = typeof(ChannelNeutralConversationController).GetMethod("PrerequisiteTitle", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var title = typeof(ChannelNeutralConversationController).GetMethod(
+            "PrerequisiteTitle",
+            BindingFlags.NonPublic | BindingFlags.Static
+        )!;
         Assert.Equal(
             "Your professional needs a verified goal before it can answer. Finish your business profile and confirm a goal first.",
             title.Invoke(null, [ConversationRefusalReason.GoalNotVerified])
         );
-        var controller = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Controllers/ChannelNeutralConversationController.cs"));
-        Assert.Matches(@"catch \(OperationalMandateUnavailableException exception\)\s*\{\s*return Conflict\(\s*ProblemBody\(\s*StatusCodes\.Status409Conflict,\s*""CONVERSATION_STATE_CONFLICT""", controller);
+        var controller = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Controllers/ChannelNeutralConversationController.cs"
+            )
+        );
+        Assert.Matches(
+            @"catch \(OperationalMandateUnavailableException exception\)\s*\{\s*return Conflict\(\s*ProblemBody\(\s*StatusCodes\.Status409Conflict,\s*""CONVERSATION_STATE_CONFLICT""",
+            controller
+        );
     }
 
     // PREDICTION (12.3 Memory, last bullet): a first hired turn additionally needs a reasoning reservation, which needs the loop switch (off by default).
@@ -318,19 +527,39 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     {
         var mandate = Wc225Kit.Mandate(Guid.NewGuid(), Guid.NewGuid());
         var off = new Wc225Billing { Maximum = 3 };
-        var reservationsOff = new BillingReasoningReservations(off, new InMemoryReasoningReservationLedger(new Wc225Clock(Now)), Wc225Kit.Config(), new Wc225Clock(Now));
+        var reservationsOff = new BillingReasoningReservations(
+            off,
+            new InMemoryReasoningReservationLedger(new Wc225Clock(Now)),
+            Wc225Kit.Config(),
+            new Wc225Clock(Now)
+        );
         Assert.Null(await reservationsOff.ReserveAsync(mandate, Guid.NewGuid(), default));
         Assert.Empty(off.ByExecution);
 
         var on = new Wc225Billing { Maximum = 3 };
-        var reservationsOn = new BillingReasoningReservations(on, new InMemoryReasoningReservationLedger(new Wc225Clock(Now)), Wc225Kit.BothOn(), new Wc225Clock(Now));
+        var reservationsOn = new BillingReasoningReservations(
+            on,
+            new InMemoryReasoningReservationLedger(new Wc225Clock(Now)),
+            Wc225Kit.BothOn(),
+            new Wc225Clock(Now)
+        );
         Assert.NotNull(await reservationsOn.ReserveAsync(mandate, Guid.NewGuid(), default));
         Assert.Single(on.ByExecution);
 
-        var gateway = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/HttpConversationExecutionGateway.cs"));
+        var gateway = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Services/HttpConversationExecutionGateway.cs"
+            )
+        );
         Assert.DoesNotContain("IOperationalMandateResolver", gateway, StringComparison.Ordinal);
-        var conversation = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Services/ConversationService.cs"));
-        Assert.Contains("await _mandateResolver.ResolveAsync(", conversation, StringComparison.Ordinal);
+        var conversation = File.ReadAllText(
+            RepositoryPaths.Resolve("src/business-platform/Services/ConversationService.cs")
+        );
+        Assert.Contains(
+            "await _mandateResolver.ResolveAsync(",
+            conversation,
+            StringComparison.Ordinal
+        );
     }
 
     private sealed class RecordingBilling(int failFirst = 0) : IActivationBillingGateway
@@ -339,7 +568,10 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
 
         public List<ActivationBillingRequest> Requests { get; } = [];
 
-        public Task<ActivationBillingOutcome> ActivatePaidSubscriptionAsync(ActivationBillingRequest request, CancellationToken cancellationToken)
+        public Task<ActivationBillingOutcome> ActivatePaidSubscriptionAsync(
+            ActivationBillingRequest request,
+            CancellationToken cancellationToken
+        )
         {
             Calls++;
             Requests.Add(request);
@@ -353,19 +585,28 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     {
         public int Calls { get; private set; }
 
-        public Task<HostedOnboardingOrder> CreateOrderAsync(ContractLinkedOnboardingOrderRequest request, CancellationToken cancellationToken)
+        public Task<HostedOnboardingOrder> CreateOrderAsync(
+            ContractLinkedOnboardingOrderRequest request,
+            CancellationToken cancellationToken
+        )
         {
             Calls++;
             throw new InvalidOperationException("an order must not be created");
         }
 
-        public Task<RelationshipCheckoutOutcome> CreateCheckoutAsync(ContractLinkedCheckoutRequest request, CancellationToken cancellationToken)
+        public Task<RelationshipCheckoutOutcome> CreateCheckoutAsync(
+            ContractLinkedCheckoutRequest request,
+            CancellationToken cancellationToken
+        )
         {
             Calls++;
             throw new InvalidOperationException("a checkout must not be created");
         }
 
-        public Task<RelationshipCheckoutOutcome> ReconcileCheckoutAsync(ContractLinkedCheckoutReconciliation request, CancellationToken cancellationToken)
+        public Task<RelationshipCheckoutOutcome> ReconcileCheckoutAsync(
+            ContractLinkedCheckoutReconciliation request,
+            CancellationToken cancellationToken
+        )
         {
             Calls++;
             throw new InvalidOperationException("nothing is reconciled");
@@ -374,51 +615,120 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
 
     private sealed class AllowOfferability : IOfferabilityGuard
     {
-        public Task RequireEligibleAsync(Guid tenantId, Guid relationshipId, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RequireEligibleAsync(
+            Guid tenantId,
+            Guid relationshipId,
+            CancellationToken cancellationToken
+        ) => Task.CompletedTask;
     }
 
     private const string ReadyTermsJson =
         """{"Currency":"INR","GrossAmountInrPaise":118000,"GstAmountInrPaise":18000,"Cadence":"MONTHLY","SubscriptionTerms":"Monthly","AdSpendTreatment":"Separate","CancellationAndRefundTerms":"Cancel any time","OfferingId":"offering-1","BundleTier":"STARTER","QuoteVersion":"q1","RenewalConsequence":"Renews monthly"}""";
 
-    private async Task<(OperationalMandateResolverTests.Fixture Fixture, Guid Contract, Guid Acceptance, Guid Authority)> PendingPaymentAsync(
+    private async Task<(
+        OperationalMandateResolverTests.Fixture Fixture,
+        Guid Contract,
+        Guid Acceptance,
+        Guid Authority
+    )> PendingPaymentAsync(
         bool binding = true,
         bool commercialTerms = true,
         string goalStatus = "ACCEPTED"
     )
     {
-        var fixture = await OperationalMandateResolverTests.CreateFixtureAsync(includeRuntimeBinding: binding, database: RelationshipFactory());
+        var fixture = await OperationalMandateResolverTests.CreateFixtureAsync(
+            includeRuntimeBinding: binding,
+            database: RelationshipFactory()
+        );
         await using var context = RelationshipFactory().CreateDbContext();
-        await context.Database.ExecuteSqlRawAsync("UPDATE business.relationship_goals SET status = {0} WHERE relationship_id = {1}", goalStatus, fixture.RelationshipId);
+        await context.Database.ExecuteSqlRawAsync(
+            "UPDATE business.relationship_goals SET status = {0} WHERE relationship_id = {1}",
+            goalStatus,
+            fixture.RelationshipId
+        );
         if (commercialTerms)
             await context.Database.ExecuteSqlRawAsync(
                 "UPDATE business.employment_contract_versions SET price_tax_summary_json = {0}::jsonb WHERE relationship_id = {1}",
                 ReadyTermsJson,
                 fixture.RelationshipId
             );
-        var relationship = await context.EmploymentRelationships.SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
+        var relationship = await context.EmploymentRelationships.SingleAsync(value =>
+            value.RelationshipId == fixture.RelationshipId
+        );
         relationship.State = EmploymentRelationshipState.ContractAcceptedPendingPayment;
         await context.SaveChangesAsync();
-        var acceptance = (await context.ContractAcceptances.AsNoTracking().SingleAsync(value => value.RelationshipId == fixture.RelationshipId)).AcceptanceId;
-        return (fixture, relationship.AcceptedContractId!.Value, acceptance, relationship.AuthoritySnapshotId!.Value);
+        var acceptance = (
+            await context
+                .ContractAcceptances.AsNoTracking()
+                .SingleAsync(value => value.RelationshipId == fixture.RelationshipId)
+        ).AcceptanceId;
+        return (
+            fixture,
+            relationship.AcceptedContractId!.Value,
+            acceptance,
+            relationship.AuthoritySnapshotId!.Value
+        );
     }
 
-    private PurchaseReadinessService Readiness(bool enabled = true, IPromptLayerStore? layers = null, IConversationExecutionGateway? execution = null) =>
+    private PurchaseReadinessService Readiness(
+        bool enabled = true,
+        IPromptLayerStore? layers = null,
+        IConversationExecutionGateway? execution = null
+    ) =>
         new(
             new OperationalMandateResolver(RelationshipFactory()),
-            enabled ? Kits.Kit.Config((PurchaseReadinessService.EnabledKey, "true")) : Kits.Kit.Config(),
+            enabled
+                ? Kits.Kit.Config((PurchaseReadinessService.EnabledKey, "true"))
+                : Kits.Kit.Config(),
             layers,
             execution
         );
 
-    private ActivationOrchestrationService Activation(RecordingBilling billing, ITrialHireLinkStore? links = null, TrialEndService? trialEnd = null)
+    private ActivationOrchestrationService Activation(
+        RecordingBilling billing,
+        ITrialHireLinkStore? links = null,
+        TrialEndService? trialEnd = null
+    )
     {
         var constitutional = new RecordingRelationshipConstitutionalGateway();
-        var relationships = new EmploymentRelationshipService(RelationshipFactory(), constitutional, NullLogger<EmploymentRelationshipService>.Instance);
-        return new ActivationOrchestrationService(RelationshipFactory(), relationships, constitutional, billing, new AllowOfferability(), null, links, trialEnd);
+        var relationships = new EmploymentRelationshipService(
+            RelationshipFactory(),
+            constitutional,
+            NullLogger<EmploymentRelationshipService>.Instance
+        );
+        return new ActivationOrchestrationService(
+            RelationshipFactory(),
+            relationships,
+            constitutional,
+            billing,
+            new AllowOfferability(),
+            null,
+            links,
+            trialEnd
+        );
     }
 
-    private static ActivationRequest ActivationRequestFor((OperationalMandateResolverTests.Fixture Fixture, Guid Contract, Guid Acceptance, Guid Authority) pending, string payment = "pay_wc236") =>
-        new(pending.Fixture.TenantId, pending.Fixture.RelationshipId, pending.Fixture.ParticipantId, pending.Contract, 1, pending.Acceptance, payment, Guid.NewGuid(), pending.Authority, Guid.NewGuid());
+    private static ActivationRequest ActivationRequestFor(
+        (
+            OperationalMandateResolverTests.Fixture Fixture,
+            Guid Contract,
+            Guid Acceptance,
+            Guid Authority
+        ) pending,
+        string payment = "pay_wc236"
+    ) =>
+        new(
+            pending.Fixture.TenantId,
+            pending.Fixture.RelationshipId,
+            pending.Fixture.ParticipantId,
+            pending.Contract,
+            1,
+            pending.Acceptance,
+            payment,
+            Guid.NewGuid(),
+            pending.Authority,
+            Guid.NewGuid()
+        );
 
     // R021: readiness before payment covers the PURCHASED CAPABILITIES: the admission and its current revision, an exact active runtime binding and operational authority for every
     // purchased skill, the published instruction asset each binding pins, the availability of execution, and the commercial configuration of the accepted offering. It is off
@@ -427,32 +737,89 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     public async Task R021_purchase_readiness_reads_binding_published_asset_execution_and_commercial_configuration()
     {
         var ready = await PendingPaymentAsync();
-        await Readiness().RequireReadyAsync(ready.Fixture.TenantId, ready.Fixture.ParticipantId, ready.Fixture.RelationshipId, default);
-        var purchase = await new OperationalMandateResolver(RelationshipFactory()).GetPurchaseReadinessAsync(ready.Fixture.TenantId, ready.Fixture.ParticipantId, ready.Fixture.RelationshipId, default);
+        await Readiness()
+            .RequireReadyAsync(
+                ready.Fixture.TenantId,
+                ready.Fixture.ParticipantId,
+                ready.Fixture.RelationshipId,
+                default
+            );
+        var purchase = await new OperationalMandateResolver(
+            RelationshipFactory()
+        ).GetPurchaseReadinessAsync(
+            ready.Fixture.TenantId,
+            ready.Fixture.ParticipantId,
+            ready.Fixture.RelationshipId,
+            default
+        );
         Assert.True(purchase.Ready);
         Assert.Equal("CUSTOMER_PROFILING", Assert.Single(purchase.Bindings).SkillId);
 
         // An instruction asset that is not published (the binding's pinned prompt version does not name a published layer) refuses the purchase.
         var layers = new Moq.Mock<IPromptLayerStore>();
         var asset = await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            Readiness(layers: layers.Object).RequireReadyAsync(ready.Fixture.TenantId, ready.Fixture.ParticipantId, ready.Fixture.RelationshipId, default));
-        Assert.Contains(asset.Reasons, reason => reason.Contains("instruction asset that is not published", StringComparison.Ordinal));
+            Readiness(layers: layers.Object)
+                .RequireReadyAsync(
+                    ready.Fixture.TenantId,
+                    ready.Fixture.ParticipantId,
+                    ready.Fixture.RelationshipId,
+                    default
+                )
+        );
+        Assert.Contains(
+            asset.Reasons,
+            reason =>
+                reason.Contains("instruction asset that is not published", StringComparison.Ordinal)
+        );
 
         // Execution that is not configured refuses it.
         var execution = await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            Readiness(execution: new UnconfiguredConversationExecutionGateway()).RequireReadyAsync(ready.Fixture.TenantId, ready.Fixture.ParticipantId, ready.Fixture.RelationshipId, default));
+            Readiness(execution: new UnconfiguredConversationExecutionGateway())
+                .RequireReadyAsync(
+                    ready.Fixture.TenantId,
+                    ready.Fixture.ParticipantId,
+                    ready.Fixture.RelationshipId,
+                    default
+                )
+        );
         Assert.Contains("Execution is unavailable.", execution.Reasons);
 
         // No exact active runtime binding, and no commercial configuration, each refuse it; with the setting off nothing changes.
         var unbound = await PendingPaymentAsync(binding: false);
         var binding = await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            Readiness().RequireReadyAsync(unbound.Fixture.TenantId, unbound.Fixture.ParticipantId, unbound.Fixture.RelationshipId, default));
-        Assert.Contains(binding.Reasons, reason => reason.Contains("exact active runtime binding", StringComparison.Ordinal));
+            Readiness()
+                .RequireReadyAsync(
+                    unbound.Fixture.TenantId,
+                    unbound.Fixture.ParticipantId,
+                    unbound.Fixture.RelationshipId,
+                    default
+                )
+        );
+        Assert.Contains(
+            binding.Reasons,
+            reason => reason.Contains("exact active runtime binding", StringComparison.Ordinal)
+        );
         var unpriced = await PendingPaymentAsync(commercialTerms: false);
         var terms = await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            Readiness().RequireReadyAsync(unpriced.Fixture.TenantId, unpriced.Fixture.ParticipantId, unpriced.Fixture.RelationshipId, default));
-        Assert.Contains(terms.Reasons, reason => reason.Contains("commercial configuration", StringComparison.Ordinal));
-        await Readiness(enabled: false).RequireReadyAsync(unbound.Fixture.TenantId, unbound.Fixture.ParticipantId, unbound.Fixture.RelationshipId, default);
+            Readiness()
+                .RequireReadyAsync(
+                    unpriced.Fixture.TenantId,
+                    unpriced.Fixture.ParticipantId,
+                    unpriced.Fixture.RelationshipId,
+                    default
+                )
+        );
+        Assert.Contains(
+            terms.Reasons,
+            reason => reason.Contains("commercial configuration", StringComparison.Ordinal)
+        );
+        await Readiness(enabled: false)
+            .RequireReadyAsync(
+                unbound.Fixture.TenantId,
+                unbound.Fixture.ParticipantId,
+                unbound.Fixture.RelationshipId,
+                default
+            );
     }
 
     // R021: no order or capture is created for an offering that cannot be delivered. The payment service refuses first with a typed exception the controller maps to a plain
@@ -462,16 +829,46 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     {
         var unbound = await PendingPaymentAsync(binding: false);
         var payments = new RecordingPayments();
-        var service = new RelationshipPaymentService(RelationshipFactory(), new RecordingRelationshipConstitutionalGateway(), payments, Readiness());
+        var service = new RelationshipPaymentService(
+            RelationshipFactory(),
+            new RecordingRelationshipConstitutionalGateway(),
+            payments,
+            Readiness()
+        );
         var assurance = new ContractPortalAssurance(true, DateTimeOffset.UtcNow);
 
         await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            service.CreateCheckoutAsync(unbound.Fixture.TenantId, unbound.Fixture.RelationshipId, unbound.Fixture.ParticipantId, 1, Guid.NewGuid(), new CheckoutProceedRequest("CONFIRM_CHECKOUT_AND_RENEWAL_TERMS"), assurance, Guid.NewGuid(), default));
+            service.CreateCheckoutAsync(
+                unbound.Fixture.TenantId,
+                unbound.Fixture.RelationshipId,
+                unbound.Fixture.ParticipantId,
+                1,
+                Guid.NewGuid(),
+                new CheckoutProceedRequest("CONFIRM_CHECKOUT_AND_RENEWAL_TERMS"),
+                assurance,
+                Guid.NewGuid(),
+                default
+            )
+        );
         await Assert.ThrowsAsync<PurchaseNotReadyException>(() =>
-            service.CreateOnboardingOrderAsync(unbound.Fixture.TenantId, unbound.Fixture.RelationshipId, unbound.Fixture.ParticipantId, 1, new PaymentProceedRequest("STARTER", 118000, 0, "PROCEED_TO_RAZORPAY"), assurance, Guid.NewGuid(), default));
+            service.CreateOnboardingOrderAsync(
+                unbound.Fixture.TenantId,
+                unbound.Fixture.RelationshipId,
+                unbound.Fixture.ParticipantId,
+                1,
+                new PaymentProceedRequest("STARTER", 118000, 0, "PROCEED_TO_RAZORPAY"),
+                assurance,
+                Guid.NewGuid(),
+                default
+            )
+        );
 
         Assert.Equal(0, payments.Calls);
-        var controller = File.ReadAllText(RepositoryPaths.Resolve("src/business-platform/Controllers/EmploymentRelationshipsController.cs"));
+        var controller = File.ReadAllText(
+            RepositoryPaths.Resolve(
+                "src/business-platform/Controllers/EmploymentRelationshipsController.cs"
+            )
+        );
         Assert.Contains("catch (PurchaseNotReadyException)", controller, StringComparison.Ordinal);
         Assert.Contains("PURCHASE_NOT_READY", controller, StringComparison.Ordinal);
         Assert.DoesNotContain("exception.Reasons", controller, StringComparison.Ordinal);
@@ -484,21 +881,52 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
     public async Task R021_a_binding_lost_between_readiness_and_activation_leaves_a_consistent_paid_hire_and_a_visible_reason()
     {
         var pending = await PendingPaymentAsync();
-        await Readiness().RequireReadyAsync(pending.Fixture.TenantId, pending.Fixture.ParticipantId, pending.Fixture.RelationshipId, default);
+        await Readiness()
+            .RequireReadyAsync(
+                pending.Fixture.TenantId,
+                pending.Fixture.ParticipantId,
+                pending.Fixture.RelationshipId,
+                default
+            );
         await using (var context = RelationshipFactory().CreateDbContext())
-            await context.Database.ExecuteSqlRawAsync("UPDATE business.agent_skill_runtime_bindings SET superseded_at = now() WHERE tenant_id = {0}", pending.Fixture.TenantId);
+            await context.Database.ExecuteSqlRawAsync(
+                "UPDATE business.agent_skill_runtime_bindings SET superseded_at = now() WHERE tenant_id = {0}",
+                pending.Fixture.TenantId
+            );
         var billing = new RecordingBilling();
 
-        var outcome = await Activation(billing).ActivateAsync(ActivationRequestFor(pending), default);
+        var outcome = await Activation(billing)
+            .ActivateAsync(ActivationRequestFor(pending), default);
 
         Assert.Equal("SUCCEEDED", outcome.Status);
         Assert.Equal(1, billing.Calls);
-        Assert.Equal(EmploymentRelationshipState.Active, await StateOfAsync(pending.Fixture.RelationshipId));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.activation_intents WHERE relationship_id = @r", ("r", pending.Fixture.RelationshipId)));
-        var after = await new OperationalMandateResolver(RelationshipFactory()).GetPurchaseReadinessAsync(pending.Fixture.TenantId, pending.Fixture.ParticipantId, pending.Fixture.RelationshipId, default);
+        Assert.Equal(
+            EmploymentRelationshipState.Active,
+            await StateOfAsync(pending.Fixture.RelationshipId)
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.activation_intents WHERE relationship_id = @r",
+                ("r", pending.Fixture.RelationshipId)
+            )
+        );
+        var after = await new OperationalMandateResolver(
+            RelationshipFactory()
+        ).GetPurchaseReadinessAsync(
+            pending.Fixture.TenantId,
+            pending.Fixture.ParticipantId,
+            pending.Fixture.RelationshipId,
+            default
+        );
         Assert.False(after.Ready);
-        Assert.Contains(after.BlockedReasons, reason => reason.Contains("exact active runtime binding", StringComparison.Ordinal));
-        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() => ResolveAsync(pending.Fixture));
+        Assert.Contains(
+            after.BlockedReasons,
+            reason => reason.Contains("exact active runtime binding", StringComparison.Ordinal)
+        );
+        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+            ResolveAsync(pending.Fixture)
+        );
     }
 
     // R021 partial-activation recovery: Billing is unreachable on the first attempt. The activation intent is kept retryable (no capture/activation split: the relationship stays
@@ -511,19 +939,45 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         var activation = Activation(billing);
         var request = ActivationRequestFor(pending, "pay_wc236_retry");
 
-        await Assert.ThrowsAsync<ActivationOwnerUnavailableException>(() => activation.ActivateAsync(request, default));
+        await Assert.ThrowsAsync<ActivationOwnerUnavailableException>(() =>
+            activation.ActivateAsync(request, default)
+        );
 
-        Assert.Equal(EmploymentRelationshipState.ActivationPending, await StateOfAsync(pending.Fixture.RelationshipId));
-        Assert.Equal("FAILED_RETRYABLE", (string)(await RowsAsync("SELECT status FROM business.activation_intents WHERE relationship_id = @r", ("r", pending.Fixture.RelationshipId)))[0][0]!);
+        Assert.Equal(
+            EmploymentRelationshipState.ActivationPending,
+            await StateOfAsync(pending.Fixture.RelationshipId)
+        );
+        Assert.Equal(
+            "FAILED_RETRYABLE",
+            (string)
+                (
+                    await RowsAsync(
+                        "SELECT status FROM business.activation_intents WHERE relationship_id = @r",
+                        ("r", pending.Fixture.RelationshipId)
+                    )
+                )[0][0]!
+        );
 
         var outcome = await activation.ActivateAsync(request, default);
 
         Assert.Equal("SUCCEEDED", outcome.Status);
         Assert.Equal(2, billing.Calls);
-        Assert.Equal(EmploymentRelationshipState.Active, await StateOfAsync(pending.Fixture.RelationshipId));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.activation_intents WHERE relationship_id = @r", ("r", pending.Fixture.RelationshipId)));
+        Assert.Equal(
+            EmploymentRelationshipState.Active,
+            await StateOfAsync(pending.Fixture.RelationshipId)
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.activation_intents WHERE relationship_id = @r",
+                ("r", pending.Fixture.RelationshipId)
+            )
+        );
         Assert.Single(billing.Requests.Select(item => item.ActivationIntentId).Distinct());
-        Assert.Equal(["pay_wc236_retry"], billing.Requests.Select(item => item.PaymentReference).Distinct().ToArray());
+        Assert.Equal(
+            ["pay_wc236_retry"],
+            billing.Requests.Select(item => item.PaymentReference).Distinct().ToArray()
+        );
     }
 
     // R005: the activation of a hire that came from a trial hands Billing the exact trial it validated and linked, and closes that trial afterwards; a hire with no trial sends none.
@@ -533,22 +987,53 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         await ResetAsync();
         var pending = await PendingPaymentAsync();
         var (trialRelationship, trialId) = (Guid.NewGuid(), Guid.NewGuid());
-        await SeedRelationshipAsync(pending.Fixture.TenantId, trialRelationship, EmploymentRelationshipState.TrialActive, trialId, Now.AddDays(5));
+        await SeedRelationshipAsync(
+            pending.Fixture.TenantId,
+            trialRelationship,
+            EmploymentRelationshipState.TrialActive,
+            trialId,
+            Now.AddDays(5)
+        );
         var links = new PostgresTrialHireLinkStore(Db.ConnectionFor());
-        await links.AddAsync(new TrialHireLink(pending.Fixture.TenantId, pending.Fixture.RelationshipId, trialId, trialRelationship, TrialHireLinkKinds.Conversion, Now.AddDays(-1)), default);
+        await links.AddAsync(
+            new TrialHireLink(
+                pending.Fixture.TenantId,
+                pending.Fixture.RelationshipId,
+                trialId,
+                trialRelationship,
+                TrialHireLinkKinds.Conversion,
+                Now.AddDays(-1)
+            ),
+            default
+        );
         var billing = new RecordingBilling();
         var (trialEnd, _) = EndService(new StatusOwners(new Dictionary<Guid, string>()));
 
-        await Activation(billing, links, trialEnd).ActivateAsync(ActivationRequestFor(pending, "pay_wc236_trial"), default);
+        await Activation(billing, links, trialEnd)
+            .ActivateAsync(ActivationRequestFor(pending, "pay_wc236_trial"), default);
 
         Assert.Equal(trialId, Assert.Single(billing.Requests).FromTrialId);
-        Assert.Equal(EmploymentRelationshipState.Active, await StateOfAsync(pending.Fixture.RelationshipId));
-        Assert.Equal(EmploymentRelationshipState.Configuring, await StateOfAsync(trialRelationship));
-        Assert.Equal(1, await CountAsync("SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND trial_id = @t", ("r", trialRelationship), ("t", trialId)));
+        Assert.Equal(
+            EmploymentRelationshipState.Active,
+            await StateOfAsync(pending.Fixture.RelationshipId)
+        );
+        Assert.Equal(
+            EmploymentRelationshipState.Configuring,
+            await StateOfAsync(trialRelationship)
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND trial_id = @t",
+                ("r", trialRelationship),
+                ("t", trialId)
+            )
+        );
 
         var direct = await PendingPaymentAsync();
         var directBilling = new RecordingBilling();
-        await Activation(directBilling, links, trialEnd).ActivateAsync(ActivationRequestFor(direct, "pay_wc236_direct"), default);
+        await Activation(directBilling, links, trialEnd)
+            .ActivateAsync(ActivationRequestFor(direct, "pay_wc236_direct"), default);
         Assert.Null(Assert.Single(directBilling.Requests).FromTrialId);
     }
 
@@ -563,18 +1048,47 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         int stateVersion;
         await using (var context = RelationshipFactory().CreateDbContext())
         {
-            goal = await context.RelationshipGoals.AsNoTracking().SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
-            stateVersion = (await context.EmploymentRelationships.AsNoTracking().SingleAsync(value => value.RelationshipId == fixture.RelationshipId)).StateVersion;
+            goal = await context
+                .RelationshipGoals.AsNoTracking()
+                .SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
+            stateVersion = (
+                await context
+                    .EmploymentRelationships.AsNoTracking()
+                    .SingleAsync(value => value.RelationshipId == fixture.RelationshipId)
+            ).StateVersion;
         }
         var goalVersion = RelationshipConfigurationService.GetGoalVersion(goal);
-        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() => ResolveAsync(fixture));
-        var service = new RelationshipConfigurationService(RelationshipFactory(), new RecordingRelationshipConstitutionalGateway());
+        await Assert.ThrowsAsync<OperationalMandateUnavailableException>(() =>
+            ResolveAsync(fixture)
+        );
+        var service = new RelationshipConfigurationService(
+            RelationshipFactory(),
+            new RecordingRelationshipConstitutionalGateway()
+        );
 
-        await service.VerifyGoalAsync(fixture.TenantId, fixture.RelationshipId, fixture.ParticipantId, Guid.NewGuid(), new string('a', 64), $"relationship-{stateVersion}", goalVersion, goal.GoalId, goalVersion, "VERIFIED", null, Guid.NewGuid(), default);
+        await service.VerifyGoalAsync(
+            fixture.TenantId,
+            fixture.RelationshipId,
+            fixture.ParticipantId,
+            Guid.NewGuid(),
+            new string('a', 64),
+            $"relationship-{stateVersion}",
+            goalVersion,
+            goal.GoalId,
+            goalVersion,
+            "VERIFIED",
+            null,
+            Guid.NewGuid(),
+            default
+        );
 
         await using var check = RelationshipFactory().CreateDbContext();
-        var stored = await check.RelationshipGoals.AsNoTracking().SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
-        var decision = await check.RelationshipGoalDecisions.AsNoTracking().SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
+        var stored = await check
+            .RelationshipGoals.AsNoTracking()
+            .SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
+        var decision = await check
+            .RelationshipGoalDecisions.AsNoTracking()
+            .SingleAsync(value => value.RelationshipId == fixture.RelationshipId);
         Assert.Equal("ACCEPTED", stored.Status);
         Assert.Equal("VERIFIED", decision.Decision);
         Assert.Equal(goalVersion, RelationshipConfigurationService.GetGoalVersion(stored));

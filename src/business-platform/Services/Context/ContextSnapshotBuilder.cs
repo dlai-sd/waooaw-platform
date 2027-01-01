@@ -444,55 +444,54 @@ public sealed class ContextSnapshotBuilder(
                 ct
             );
             return lessons
-                    .Select(pair => new SnapshotLesson(
-                        pair.Lesson.LessonId,
-                        pair.Lesson.Text,
-                        pair.Lesson.SkillId,
-                        pair.Lesson.CreatedFromReconciliationId,
-                        Ledger.ResultDerivations.Independent,
-                        pair.Identity is null
-                            ? null
-                            : new SnapshotLessonIdentity(
-                                pair.Identity.GoalId,
-                                pair.Identity.GoalRevision,
-                                pair.Identity.Metric,
-                                pair.Identity.Unit,
-                                pair.Identity.Population
-                            ),
-                        applied.TryGetValue(pair.Lesson.LessonId, out var evidence)
-                            ? evidence
-                                .Select(item => new SnapshotLessonApplication(
-                                    item.WorkRef,
-                                    item.AppliedAt,
-                                    item.GoalRef,
-                                    item.GoalRevision,
-                                    new SnapshotWindow(
-                                        item.Baseline.Value,
-                                        item.Baseline.Start,
-                                        item.Baseline.End,
-                                        item.Metric,
-                                        item.Unit,
-                                        item.Population,
-                                        item.Baseline.GoalRevision
-                                    ),
-                                    item.History.Select(window => ToSnapshotWindow(window))
-                                        .ToArray(),
-                                    item.Later.Select(window => ToSnapshotWindow(window)).ToArray(),
-                                    item.ExecutionRef is null ? null : true
-                                ))
-                                .ToArray()
-                            : null,
-                        pair.Lesson.Kind,
-                        pair.Lesson.ValidUntil,
-                        pair.Lesson.CausalBasis,
-                        pair.Lesson.SupersededBy,
-                        pair.Lesson.ContradictedBy,
-                        applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
-                            ? IndependentCount(forCount)
-                            : null,
-                        pair.Lesson.ClaimsCause
-                    ))
-                    .ToArray();
+                .Select(pair => new SnapshotLesson(
+                    pair.Lesson.LessonId,
+                    pair.Lesson.Text,
+                    pair.Lesson.SkillId,
+                    pair.Lesson.CreatedFromReconciliationId,
+                    Ledger.ResultDerivations.Independent,
+                    pair.Identity is null
+                        ? null
+                        : new SnapshotLessonIdentity(
+                            pair.Identity.GoalId,
+                            pair.Identity.GoalRevision,
+                            pair.Identity.Metric,
+                            pair.Identity.Unit,
+                            pair.Identity.Population
+                        ),
+                    applied.TryGetValue(pair.Lesson.LessonId, out var evidence)
+                        ? evidence
+                            .Select(item => new SnapshotLessonApplication(
+                                item.WorkRef,
+                                item.AppliedAt,
+                                item.GoalRef,
+                                item.GoalRevision,
+                                new SnapshotWindow(
+                                    item.Baseline.Value,
+                                    item.Baseline.Start,
+                                    item.Baseline.End,
+                                    item.Metric,
+                                    item.Unit,
+                                    item.Population,
+                                    item.Baseline.GoalRevision
+                                ),
+                                item.History.Select(window => ToSnapshotWindow(window)).ToArray(),
+                                item.Later.Select(window => ToSnapshotWindow(window)).ToArray(),
+                                item.ExecutionRef is null ? null : true
+                            ))
+                            .ToArray()
+                        : null,
+                    pair.Lesson.Kind,
+                    pair.Lesson.ValidUntil,
+                    pair.Lesson.CausalBasis,
+                    pair.Lesson.SupersededBy,
+                    pair.Lesson.ContradictedBy,
+                    applied.TryGetValue(pair.Lesson.LessonId, out var forCount)
+                        ? IndependentCount(forCount)
+                        : null,
+                    pair.Lesson.ClaimsCause
+                ))
+                .ToArray();
         }
     }
 

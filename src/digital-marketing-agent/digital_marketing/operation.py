@@ -28,7 +28,15 @@ from .goal_data import GoalDataInvalid, load_goal_words
 from .goal_reader import GoalsInvalid, goal_id_for, goals_requested, goals_turn, normalised_goal_state
 from .goal_turn import goal_flow
 from .owner_message import item, owner_message
-from .picture import clean_refs, findings_are_confirmed, next_ask, observations_from_facts, picture_view, planner_context_fields, planner_question
+from .picture import (
+    clean_refs,
+    findings_are_confirmed,
+    next_ask,
+    observations_from_facts,
+    picture_view,
+    planner_context_fields,
+    planner_question,
+)
 from .planner_learning import clean_lessons, fold_ledger_lessons
 from .puzzle import PuzzleDeclarationInvalid, load_induction_pack, localized, normalised_states, resolve_domain
 from .skills import SkillInputDenied, _is_private_host
@@ -445,7 +453,11 @@ def _ask_text(piece: dict[str, Any] | None, turn: int, language: str = "en") -> 
     if piece is None:
         return "Please say it again, or point at the piece."
     declared = piece.get("ask")
-    ask = declared["en"] if isinstance(declared, dict) and isinstance(declared.get("en"), str) else replies["askFallback"].format(label=_lower_first(piece["label"]["en"]))
+    ask = (
+        declared["en"]
+        if isinstance(declared, dict) and isinstance(declared.get("en"), str)
+        else replies["askFallback"].format(label=_lower_first(piece["label"]["en"]))
+    )
     if language != "en" and ask_in(piece["pieceId"], language, "") != "":
         return ask_in(piece["pieceId"], language, ask)
     wrappers = replies["askWrappers"]
@@ -463,7 +475,12 @@ def _read_goals_from_words(payload: dict[str, Any], turn_id: str) -> dict[str, A
     The owner confirms it on the goal tab. A model result or failure in the payload means a model already read the words, so nothing is added.
     Returns the new goal state (only when a goal was newly placed), the newly placed goals, and whether any goal was read at all."""
     text = payload.get("customerText")
-    if payload.get("readerResult") is not None or payload.get("readerFailure") is not None or not isinstance(text, str) or not text.strip():
+    if (
+        payload.get("readerResult") is not None
+        or payload.get("readerFailure") is not None
+        or not isinstance(text, str)
+        or not text.strip()
+    ):
         return None
     try:
         run = goals_turn(payload.get("goalState"), text, turn_id=turn_id, induction_approved=False)
@@ -475,7 +492,14 @@ def _read_goals_from_words(payload: dict[str, Any], turn_id: str) -> dict[str, A
 
 
 def _reflection(
-    pack: dict[str, Any], outcome: dict[str, Any], goals: dict[str, Any] | None, turn: int, items: int = 4, language: str = "en", *, allow_nothing: bool = True
+    pack: dict[str, Any],
+    outcome: dict[str, Any],
+    goals: dict[str, Any] | None,
+    turn: int,
+    items: int = 4,
+    language: str = "en",
+    *,
+    allow_nothing: bool = True,
 ) -> str:
     """What was read from the customer's words, said first and plainly: what they told me, what is only my guess, or that nothing could be read.
     It names at most `items` pieces (and up to three things of a list) and never says the profile is ready; only the board's confirmed pieces can do that."""
@@ -490,7 +514,11 @@ def _reflection(
         if fact["pieceId"] not in new or not fact["value"] or fact["status"] == "UNCLEAR":
             continue
         # Only a list of things (services, customers) is split into items; a place such as "Viman Nagar, Pune" or a name keeps its own commas.
-        shown = specifics(fact["value"], language) if fact["pieceId"] not in {"where", "name", "kind", "site", "ig", "fb", "yt", "wa"} else fact["value"]
+        shown = (
+            specifics(fact["value"], language)
+            if fact["pieceId"] not in {"where", "name", "kind", "site", "ig", "fb", "yt", "wa"}
+            else fact["value"]
+        )
         entry = f"{_lower_first(labels.get(fact['pieceId'], fact['pieceId']))}: {_clip_words(shown)}"
         (guessed if fact["status"] in ("INFERRED", "OBSERVED") else told).append(entry)
     guessed += [_goal_item(goal) for goal in (goals or {"placed": []})["placed"]]
@@ -508,9 +536,17 @@ def _reflection(
                 if name and name not in names:
                     names.append(name)
             if language != "en":
-                nothing = [reflect_line("nothingNew", language, items=" ".join(names[:2]))] if names else [reflect_line("nothingNewPlain", language)]
+                nothing = (
+                    [reflect_line("nothingNew", language, items=" ".join(names[:2]))]
+                    if names
+                    else [reflect_line("nothingNewPlain", language)]
+                )
             else:
-                nothing = [line.format(items=" and ".join(names[:2])) for line in replies["nothingNew"]] if names else replies["nothingNewPlain"]
+                nothing = (
+                    [line.format(items=" and ".join(names[:2])) for line in replies["nothingNew"]]
+                    if names
+                    else replies["nothingNewPlain"]
+                )
         elif language != "en":
             nothing = [reflect_line("nothingRead", language)]
         else:
@@ -572,7 +608,9 @@ def _registration_line(outcome: dict[str, Any], turn: int) -> str:
     placed = [
         piece_id
         for piece_id in ("name", "kind")
-        if piece_id in outcome["recent"]["landed"] and states[piece_id]["evidenceRef"] == REGISTRATION_EVIDENCE_REF and states[piece_id]["value"]
+        if piece_id in outcome["recent"]["landed"]
+        and states[piece_id]["evidenceRef"] == REGISTRATION_EVIDENCE_REF
+        and states[piece_id]["value"]
     ]
     if not placed:
         return ""
@@ -597,10 +635,17 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         read_pack = load_induction_pack(resolve_domain(payload)["domain"])
         payload = {
             **payload,
-            "observations": [*(payload.get("observations") or []), *observations_from_facts(read_pack, payload["planner"]["observedFacts"])],
+            "observations": [
+                *(payload.get("observations") or []),
+                *observations_from_facts(read_pack, payload["planner"]["observedFacts"]),
+            ],
         }
     puzzle_payload = (
-        {**{k: v for k, v in payload.items() if k not in ("readerResult", "readerFailure")}, "customerText": "", "pointedPieceId": None}
+        {
+            **{k: v for k, v in payload.items() if k not in ("readerResult", "readerFailure")},
+            "customerText": "",
+            "pointedPieceId": None,
+        }
         if on_goal_tab
         else payload
     )
@@ -615,7 +660,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     pack, outcome, declaration = run["pack"], run["outcome"], run["declaration"]
     goals_read = None if on_goal_tab else _read_goals_from_words(payload, outcome["turnId"])
     words_said = isinstance(payload.get("customerText"), str) and bool(payload["customerText"].strip())
-    turn_number = payload["answeredTurns"] if isinstance(payload.get("answeredTurns"), int) and not isinstance(payload.get("answeredTurns"), bool) else 0
+    turn_number = (
+        payload["answeredTurns"]
+        if isinstance(payload.get("answeredTurns"), int) and not isinstance(payload.get("answeredTurns"), bool)
+        else 0
+    )
     confirmed = confirmed_requirement_refs(pack, outcome["pieceStates"])
     requirements = copy.deepcopy(requirements)
     for requirement in requirements:
@@ -637,9 +686,17 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
     # R020: with the trial planner on, the question is an ask card for what cannot be observed, never for what was declined.
     registration_line = "" if on_goal_tab else _registration_line(outcome, turn_number)
     planner = payload.get("planner")
-    if next_question is None and words_said and not on_goal_tab and not (isinstance(planner, dict) and planner.get("enabled") is True):
+    if (
+        next_question is None
+        and words_said
+        and not on_goal_tab
+        and not (isinstance(planner, dict) and planner.get("enabled") is True)
+    ):
         # Words came in and nothing could be placed, so every piece is still waiting: ask the first piece the pack needs, one plain question.
-        first = next((p for p in pack["induction"]["pieces"] if p["needed"] and outcome["pieceStates"][p["pieceId"]]["state"] == "WAIT"), None)
+        first = next(
+            (p for p in pack["induction"]["pieces"] if p["needed"] and outcome["pieceStates"][p["pieceId"]]["state"] == "WAIT"),
+            None,
+        )
         if first is not None:
             next_question = {
                 "requirementRef": first.get("requirementRef"),
@@ -650,7 +707,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
                 "text": _ask_text(first, turn_number, language),
             }
     planner_view: dict[str, Any] | None = None
-    previous_piece = puzzle_payload.get("askedPieceId") if isinstance(puzzle_payload.get("askedPieceId"), str) else outcome.get("previousPieceId")
+    previous_piece = (
+        puzzle_payload.get("askedPieceId")
+        if isinstance(puzzle_payload.get("askedPieceId"), str)
+        else outcome.get("previousPieceId")
+    )
 
     def with_lead(candidate: dict[str, Any], *, concrete_only: bool) -> dict[str, Any]:
         """What was understood comes first, then the one question (the 1.1 owner message carries structure only, so it travels in the text).
@@ -668,14 +729,20 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         declined = [ask for ask in planner.get("declinedAsks", []) if isinstance(ask, str)][:64]
         failed = [piece for piece in planner.get("observationFailed", []) if isinstance(piece, str)][:64]
         planner_view = picture_view(
-            pack, outcome["pieceStates"], declined=declined, observation_failed=failed, findings_confirmed=planner.get("findingsConfirmed") is True
+            pack,
+            outcome["pieceStates"],
+            declined=declined,
+            observation_failed=failed,
+            findings_confirmed=planner.get("findingsConfirmed") is True,
         )
         preferred = payload.get("preferredPieceId")
         if not isinstance(preferred, str):
             # WC236-R022: the runtime planner's chosen ask, when it names a question this turn's picture still asks, is the preference; the reader's
             # own preference (the payload's) and the question already pending keep priority, so the methodology stays with this skill.
             chosen = planner.get("plannerAskId")
-            preferred = next((ask["pieceId"] for ask in planner_view["asks"] if isinstance(chosen, str) and ask["askId"] == chosen), None)
+            preferred = next(
+                (ask["pieceId"] for ask in planner_view["asks"] if isinstance(chosen, str) and ask["askId"] == chosen), None
+            )
         next_question = planner_question(
             planner_view,
             question["pieceId"] if question else None,
@@ -685,11 +752,19 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         )
         if next_question is not None and words_said:
             asked_again = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == next_question["pieceId"]), None)
-            if asked_again is not None and not outcome.get("answered") and previous_piece == next_question["pieceId"] and any(
-                entry["pieceId"] == asked_again["pieceId"] for entry in outcome["unclear"]
+            if (
+                asked_again is not None
+                and not outcome.get("answered")
+                and previous_piece == next_question["pieceId"]
+                and any(entry["pieceId"] == asked_again["pieceId"] for entry in outcome["unclear"])
             ):
                 # WC223-R002: an answer that could not be read is said so, and the question comes again worded differently, never the same card twice.
-                text = not_read_line(localized(asked_again["label"], language).lower(), _ask_text(asked_again, 0, language), asked_again["pieceId"], language)
+                text = not_read_line(
+                    localized(asked_again["label"], language).lower(),
+                    _ask_text(asked_again, 0, language),
+                    asked_again["pieceId"],
+                    language,
+                )
                 next_question = {**next_question, "text": text}
             next_question = with_lead(next_question, concrete_only=True)
     elif next_question is not None and words_said and not on_goal_tab and not (outcome.get("choice") or {}).get("answered"):
@@ -707,7 +782,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             next_question = {**next_question, "text": text}
         if not unread:
             next_question = with_lead(next_question, concrete_only=False)
-    said = None if on_goal_tab else address_reply(pack, outcome, language_of(payload.get("language")), turn_number, MAXIMUM_REPLY_SENTENCE)
+    said = (
+        None
+        if on_goal_tab
+        else address_reply(pack, outcome, language_of(payload.get("language")), turn_number, MAXIMUM_REPLY_SENTENCE)
+    )
     if said is not None and said["mode"] == "ASK":
         # WC222-R004, R008: an address that cannot be read, or the top-three choice, is the turn's one question; the plain line replaces the rest.
         asked = next((p for p in pack["induction"]["pieces"] if p["pieceId"] == said["pieceId"]), None)
@@ -719,7 +798,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "skippable": True,
             "text": said["text"],
         }
-    elif said is not None and next_question is not None and len(said["text"]) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE:
+    elif (
+        said is not None
+        and next_question is not None
+        and len(said["text"]) + len(next_question["text"]) + 1 <= MAXIMUM_REPLY_SENTENCE
+    ):
         next_question = {**next_question, "text": f"{said['text']} {next_question['text']}"}
     exception = None if on_goal_tab else outcome.get("exception")
     if exception is not None:
@@ -748,7 +831,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
             "text": text,
         }
         registration_line = ""
-    if registration_line and next_question is not None and len(registration_line) + len(next_question["text"]) < MAXIMUM_REPLY_SENTENCE:
+    if (
+        registration_line
+        and next_question is not None
+        and len(registration_line) + len(next_question["text"]) < MAXIMUM_REPLY_SENTENCE
+    ):
         # D16: what the customer typed at registration is said once, first, in one warm line before the one question.
         next_question = {**next_question, "text": f"{registration_line} {next_question['text']}"}
     # R049: every turn outcome is a learning record (no text), returned for the caller to write to the improvement ledger.
@@ -760,7 +847,11 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
                 "turnId": outcome["turnId"],
                 "tab": "INDUCT",
                 "outcome": str(outcome["status"]),
-                "counts": {"accepted": len(outcome["accepted"]), "dropped": len(outcome["dropped"]), "refused": len(outcome["refused"])},
+                "counts": {
+                    "accepted": len(outcome["accepted"]),
+                    "dropped": len(outcome["dropped"]),
+                    "refused": len(outcome["refused"]),
+                },
             }
         )
     result: dict[str, Any] = {
@@ -789,7 +880,9 @@ def _understood_induction_turn(payload: dict[str, Any], requirements: list[Any])
         flavours = pack["induction"].get("momentFlavours", {})
         result["plannerContext"] = {
             "domain": str(pack.get("domain", "")),
-            "domainFlavours": {k: v for k, v in flavours.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(flavours, dict) else {},
+            "domainFlavours": {k: v for k, v in flavours.items() if isinstance(k, str) and isinstance(v, str)}
+            if isinstance(flavours, dict)
+            else {},
             "pictureState": planner_view["state"],
             "toObserve": list(planner_view["toObserve"]),
             "findingsConfirmed": findings_are_confirmed(pack, outcome["pieceStates"]),
@@ -898,7 +991,11 @@ def induction_turn(payload: dict[str, Any]) -> dict[str, Any]:
         "kind": "INDUCTION_TURN",
         "opening": "Here is what I already found about your business."
         if first_turn and labels
-        else ("Thank you. To keep this, add it under Our Business." if answered_turns and payload.get("engagementMode") != "TRIAL" else None),
+        else (
+            "Thank you. To keep this, add it under Our Business."
+            if answered_turns and payload.get("engagementMode") != "TRIAL"
+            else None
+        ),
         "labels": labels,
         "nextQuestion": question,
         "summaryState": state,

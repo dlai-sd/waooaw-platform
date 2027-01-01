@@ -587,11 +587,15 @@ class StateContextPort:
         if self._first_capability is None:
             return PlannerContext()
         refs = self._facts.get(relationship_id, "observation_refs")
-        targets = tuple(
-            ObserveTarget(ref, "customer_profiling", self._first_capability)
-            for _, ref in sorted(refs.items())
-            if isinstance(ref, str) and ref.startswith("https://")
-        ) if isinstance(refs, Mapping) else ()
+        targets = (
+            tuple(
+                ObserveTarget(ref, "customer_profiling", self._first_capability)
+                for _, ref in sorted(refs.items())
+                if isinstance(ref, str) and ref.startswith("https://")
+            )
+            if isinstance(refs, Mapping)
+            else ()
+        )
         return PlannerContext(observe_targets=targets)
 
 
@@ -847,7 +851,9 @@ class ToolHandlerModel:
                     actual, measured = min(self._reserve, paise_from_tokens(reported_in, reported_out)), True
                 except RateUnavailable:
                     # No approved rate: the cost cannot be priced and is never guessed at an upper bound. The hold stays as exposure to be reconciled.
-                    logger.error("Trial model call cannot be priced: no approved model rate is configured; reservation held for reconciliation")
+                    logger.error(
+                        "Trial model call cannot be priced: no approved model rate is configured; reservation held for reconciliation"
+                    )
                     keep_hold, measured = True, False
             else:
                 # Content without a reported usage is not final consumption: the hold stays for reconciliation rather than becoming the charge.
@@ -1040,7 +1046,9 @@ class GatedPlannerHook:
             self._degraded(relationship_id, "composer", cause=box.get("cause", UNCERTAINTY) if answer is None else UNCERTAINTY)
         return reply
 
-    def _degraded(self, relationship_id: str, stage: str, error: BaseException | None = None, *, cause: str | None = None) -> None:
+    def _degraded(
+        self, relationship_id: str, stage: str, error: BaseException | None = None, *, cause: str | None = None
+    ) -> None:
         """WC236-R020: a stage that gave nothing is recorded by stage and cause (dependency outage, entitlement exhausted, authority refused or
         uncertainty) on the turn's own record; the turn goes on without the stage. Never raises."""
         noted = getattr(getattr(self._hook, "degradations", None), "note", None)

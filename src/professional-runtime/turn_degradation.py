@@ -69,7 +69,14 @@ def as_notes(items: Sequence[tuple[str, str]]) -> list[str]:
 
 # The settlement outcome classes of a model stage (what the reservation, the pass and the governed call answered), told as the four causes.
 _ENTITLEMENT_REASONS = frozenset(
-    {"TRIAL_CAP_REACHED", "TRIAL_SPEND_NO_GRANT", "TRIAL_TRANCHE_NOT_RELEASED", "SETUP_GRANT_EXHAUSTED", "BUDGET_SPENT", "GUARD_NOT_PROCEED"}
+    {
+        "TRIAL_CAP_REACHED",
+        "TRIAL_SPEND_NO_GRANT",
+        "TRIAL_TRANCHE_NOT_RELEASED",
+        "SETUP_GRANT_EXHAUSTED",
+        "BUDGET_SPENT",
+        "GUARD_NOT_PROCEED",
+    }
 )
 _AUTHORITY_REASONS = frozenset({"NO_NOTICE", "RELATIONSHIP_INVALID", "DISABLED"})
 _OUTAGE_REASONS = frozenset({"BILLING_UNAVAILABLE", "TENANT_UNAVAILABLE", "ESTIMATE_UNAVAILABLE"})

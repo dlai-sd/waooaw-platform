@@ -59,15 +59,11 @@ async def postgres_activation():
                 CREATE TABLE institutional.billing_profiles (
                     agent_type VARCHAR(64) PRIMARY KEY, status VARCHAR(32) NOT NULL);
             """)
-            cursor.execute(
-                (REPO_ROOT / "infrastructure/postgres/init/21b-ae01-contract-activation.sql").read_text()
-            )
+            cursor.execute((REPO_ROOT / "infrastructure/postgres/init/21b-ae01-contract-activation.sql").read_text())
             migration = (REPO_ROOT / "infrastructure/postgres/init/21c-ae01-paid-activation-ordering.sql").read_text()
             cursor.execute(migration)
             cursor.execute(migration)
-            zero_price_migration = (
-                REPO_ROOT / "infrastructure/postgres/init/34-wc095-zero-price-outcomes.sql"
-            ).read_text()
+            zero_price_migration = (REPO_ROOT / "infrastructure/postgres/init/34-wc095-zero-price-outcomes.sql").read_text()
             cursor.execute(zero_price_migration)
             cursor.execute(zero_price_migration)
     url = sync_url.replace("postgresql://", "postgresql+asyncpg://")
@@ -81,36 +77,51 @@ async def postgres_activation():
     payment_reference = f"pay_{uuid.uuid4().hex}"
     async with engine.begin() as connection:
         values = {
-            "customer": customer_id, "tenant": tenant_id, "relationship": relationship_id,
-            "payment": payment_reference, "contract": contract_id, "contract_hash": "a" * 64,
-            "acceptance": acceptance_id, "consent": consent_id, "evidence": payment_evidence_id,
+            "customer": customer_id,
+            "tenant": tenant_id,
+            "relationship": relationship_id,
+            "payment": payment_reference,
+            "contract": contract_id,
+            "contract_hash": "a" * 64,
+            "acceptance": acceptance_id,
+            "consent": consent_id,
+            "evidence": payment_evidence_id,
             "trial": uuid.uuid4(),
         }
         # Billing files subscriptions and trials under the organisation, whose id is the tenant id; the customer is the payer.
-        await connection.execute(text(
-            "INSERT INTO business.organisations (id) VALUES (:tenant)"), values)
-        await connection.execute(text(
-            "INSERT INTO business.employment_relationships (tenant_id, relationship_id) "
-            "VALUES (:tenant, :relationship)"), values)
-        await connection.execute(text(
-            "INSERT INTO institutional.billing_profiles (agent_type, status) "
-            "VALUES ('DMA', 'FOUNDER_AUTHORIZED')"))
-        await connection.execute(text("""INSERT INTO business.payment_intents (
+        await connection.execute(text("INSERT INTO business.organisations (id) VALUES (:tenant)"), values)
+        await connection.execute(
+            text("INSERT INTO business.employment_relationships (tenant_id, relationship_id) VALUES (:tenant, :relationship)"),
+            values,
+        )
+        await connection.execute(
+            text("INSERT INTO institutional.billing_profiles (agent_type, status) VALUES ('DMA', 'FOUNDER_AUTHORIZED')")
+        )
+        await connection.execute(
+            text("""INSERT INTO business.payment_intents (
                 razorpay_payment_id, razorpay_order_id, customer_id, status, tenant_id,
                 relationship_id, accepted_contract_id, contract_version, contract_hash,
                 contract_acceptance_id, payment_consent_evidence_id, payment_evidence_id,
                 agent_type, bundle_tier)
             VALUES (:payment, 'order_wc059', :customer, 'CAPTURED', :tenant,
                 :relationship, :contract, 3, :contract_hash, :acceptance, :consent,
-                :evidence, 'DMA', 'STARTER')"""), values)
-        await connection.execute(text(
-            "INSERT INTO business.trial_allocations (trial_id, customer_id, status) "
-            "VALUES (:trial, :tenant, 'ACTIVE')"), values)
+                :evidence, 'DMA', 'STARTER')"""),
+            values,
+        )
+        await connection.execute(
+            text("INSERT INTO business.trial_allocations (trial_id, customer_id, status) VALUES (:trial, :tenant, 'ACTIVE')"),
+            values,
+        )
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     request = PaidActivationRequest(
-        tenant_id=tenant_id, relationship_id=relationship_id, activation_intent_id=uuid.uuid4(),
-        accepted_contract_id=contract_id, contract_version=3, contract_acceptance_id=acceptance_id,
-        payment_reference=payment_reference, payment_evidence_id=payment_evidence_id,
+        tenant_id=tenant_id,
+        relationship_id=relationship_id,
+        activation_intent_id=uuid.uuid4(),
+        accepted_contract_id=contract_id,
+        contract_version=3,
+        contract_acceptance_id=acceptance_id,
+        payment_reference=payment_reference,
+        payment_evidence_id=payment_evidence_id,
         correlation_id=uuid.uuid4(),
     )
     yield factory, request
@@ -122,12 +133,16 @@ async def postgres_zero_price_activation(postgres_activation):
     factory, paid_request = postgres_activation
     checkout_intent_id = uuid.uuid4()
     async with factory() as session:
-        payment = (await session.execute(text("""
+        payment = (
+            await session.execute(
+                text("""
             SELECT customer_id, contract_hash, payment_consent_evidence_id,
                 agent_type, bundle_tier
             FROM payment_intents
             WHERE razorpay_payment_id = :payment_reference
-        """).bindparams(payment_reference=paid_request.payment_reference))).one()
+        """).bindparams(payment_reference=paid_request.payment_reference)
+            )
+        ).one()
         settings = MagicMock()
         settings.WAOOAW_ENVIRONMENT = "demo"
         settings.DEMO_PROMOTION_ENABLED = True
@@ -141,33 +156,38 @@ async def postgres_zero_price_activation(postgres_activation):
             razorpay_client=AsyncMock(),
             settings=settings,
             zero_price_outcomes=ZeroPriceCommercialOutcomeStore(session),
-        ).create_relationship_checkout(RelationshipCheckoutRequest(
-            checkout_intent_id=checkout_intent_id,
+        ).create_relationship_checkout(
+            RelationshipCheckoutRequest(
+                checkout_intent_id=checkout_intent_id,
+                tenant_id=paid_request.tenant_id,
+                customer_id=uuid.UUID(str(payment.customer_id)),
+                relationship_id=paid_request.relationship_id,
+                contract_id=paid_request.accepted_contract_id,
+                contract_version=paid_request.contract_version,
+                contract_hash=payment.contract_hash,
+                contract_acceptance_id=paid_request.contract_acceptance_id,
+                payment_consent_evidence_id=uuid.UUID(str(payment.payment_consent_evidence_id)),
+                agent_type=payment.agent_type,
+                bundle_tier=payment.bundle_tier,
+                gross_amount_inr_paise=249900,
+                gst_amount_inr_paise=38120,
+                quote_version="quote-v1",
+                idempotency_key=str(uuid.uuid4()),
+            )
+        )
+    yield (
+        factory,
+        ZeroPriceActivationRequest(
             tenant_id=paid_request.tenant_id,
-            customer_id=uuid.UUID(str(payment.customer_id)),
             relationship_id=paid_request.relationship_id,
-            contract_id=paid_request.accepted_contract_id,
+            activation_intent_id=uuid.uuid4(),
+            accepted_contract_id=paid_request.accepted_contract_id,
             contract_version=paid_request.contract_version,
-            contract_hash=payment.contract_hash,
             contract_acceptance_id=paid_request.contract_acceptance_id,
-            payment_consent_evidence_id=uuid.UUID(str(payment.payment_consent_evidence_id)),
-            agent_type=payment.agent_type,
-            bundle_tier=payment.bundle_tier,
-            gross_amount_inr_paise=249900,
-            gst_amount_inr_paise=38120,
-            quote_version="quote-v1",
-            idempotency_key=str(uuid.uuid4()),
-        ))
-    yield factory, ZeroPriceActivationRequest(
-        tenant_id=paid_request.tenant_id,
-        relationship_id=paid_request.relationship_id,
-        activation_intent_id=uuid.uuid4(),
-        accepted_contract_id=paid_request.accepted_contract_id,
-        contract_version=paid_request.contract_version,
-        contract_acceptance_id=paid_request.contract_acceptance_id,
-        commercial_outcome_reference=checkout.commercial_outcome_reference or "",
-        commercial_evidence_id=checkout.commercial_evidence_id or uuid.UUID(int=0),
-        correlation_id=uuid.uuid4(),
+            commercial_outcome_reference=checkout.commercial_outcome_reference or "",
+            commercial_evidence_id=checkout.commercial_evidence_id or uuid.UUID(int=0),
+            correlation_id=uuid.uuid4(),
+        ),
     )
 
 
@@ -186,9 +206,9 @@ async def test_postgres_competing_paid_activation_has_one_canonical_outcome(post
 
     assert sum(not isinstance(outcome, Exception) for outcome in outcomes) == 1
     async with factory() as session:
-        payment = (await session.execute(text(
-            "SELECT status, activation_intent_id, activation_correlation_id FROM payment_intents"
-        ))).one()
+        payment = (
+            await session.execute(text("SELECT status, activation_intent_id, activation_correlation_id FROM payment_intents"))
+        ).one()
         subscriptions = (await session.execute(text("SELECT count(*) FROM paid_subscriptions"))).scalar_one()
         assert payment.status == "ACTIVATED"
         assert payment.activation_intent_id == request.activation_intent_id
@@ -200,9 +220,7 @@ async def test_postgres_competing_paid_activation_has_one_canonical_outcome(post
 async def test_postgres_response_loss_replay_returns_stored_subscription(postgres_activation) -> None:
     factory, request = postgres_activation
     async with factory() as session:
-        service = PaidActivationService(
-            session, WalletService(db=session, redis_client=fakeredis.aioredis.FakeRedis())
-        )
+        service = PaidActivationService(session, WalletService(db=session, redis_client=fakeredis.aioredis.FakeRedis()))
         first = await service.activate(request)
     async with factory() as session:
         replay = await PaidActivationService(
@@ -225,15 +243,23 @@ async def test_postgres_zero_price_activation_replays_one_subscription(
         replay = await ZeroPriceActivationService(
             session, WalletService(db=session, redis_client=fakeredis.aioredis.FakeRedis())
         ).activate(request)
-        outcome = (await session.execute(text("""
+        outcome = (
+            await session.execute(
+                text("""
             SELECT status, outcome_subscription_id, coupon_code
             FROM zero_price_commercial_outcomes
             WHERE outcome_reference = :outcome_reference
-        """).bindparams(outcome_reference=request.commercial_outcome_reference))).one()
-        subscription_count = (await session.execute(text("""
+        """).bindparams(outcome_reference=request.commercial_outcome_reference)
+            )
+        ).one()
+        subscription_count = (
+            await session.execute(
+                text("""
             SELECT count(*) FROM paid_subscriptions
             WHERE commercial_outcome_reference = :outcome_reference
-        """).bindparams(outcome_reference=request.commercial_outcome_reference))).scalar_one()
+        """).bindparams(outcome_reference=request.commercial_outcome_reference)
+            )
+        ).scalar_one()
 
     assert replay.subscription_id == first.subscription_id
     assert outcome.status == "ACTIVATED"

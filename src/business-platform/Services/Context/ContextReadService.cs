@@ -147,10 +147,9 @@ public sealed class ContextReadService(
             )
             .ToList();
         var seen = await observed.ListAsync(scope.TenantId, scope.RelationshipId, now, ct);
-        var carriedFrom =
-            carried is null
-                ? null
-                : await carried.ForHireAsync(scope.TenantId, scope.RelationshipId, ct);
+        var carriedFrom = carried is null
+            ? null
+            : await carried.ForHireAsync(scope.TenantId, scope.RelationshipId, ct);
         return said.Concat(seen)
             .GroupBy(fact => (fact.Key, fact.Provenance, fact.Source))
             .Select(group => group.First())
@@ -188,9 +187,7 @@ public sealed class ContextReadService(
             return "RECORDED";
         var carriedRef = $"{fact.Key}:{fact.Provenance}:{fact.EvidenceRef}";
         if (
-            !carriedFrom.FactRefs.Contains(
-                carriedRef.Length > 256 ? carriedRef[..256] : carriedRef
-            )
+            !carriedFrom.FactRefs.Contains(carriedRef.Length > 256 ? carriedRef[..256] : carriedRef)
         )
             return "RECORDED";
         if (

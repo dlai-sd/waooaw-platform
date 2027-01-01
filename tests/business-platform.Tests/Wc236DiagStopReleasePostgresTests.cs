@@ -93,7 +93,10 @@ public sealed class Wc236DiagStopReleaseFixture : IAsyncLifetime
             await ExecuteAsync(db, relationships.Database.GenerateCreateScript());
         await using (var conversations = new ConversationStoreDbContext(conversationOptions))
             await ExecuteAsync(db, conversations.Database.GenerateCreateScript());
-        await ExecuteAsync(db, "CREATE SCHEMA IF NOT EXISTS constitutional; CREATE SCHEMA IF NOT EXISTS ai_runtime;");
+        await ExecuteAsync(
+            db,
+            "CREATE SCHEMA IF NOT EXISTS constitutional; CREATE SCHEMA IF NOT EXISTS ai_runtime;"
+        );
         await ExecuteAsync(
             db,
             // The latch table's state check and runtime-login grants exactly as infrastructure/postgres/init/36 and 82 declare them.
@@ -221,7 +224,8 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
             // seeding connection relaxes them (session_replication_role) and is never used by the services under test.
             var seedOptions = new NpgsqlConnectionStringBuilder(_db.ConnectionFor(scope.Tenant))
             {
-                Options = $"-c app.current_tenant_id={scope.Tenant:D} -c session_replication_role=replica",
+                Options =
+                    $"-c app.current_tenant_id={scope.Tenant:D} -c session_replication_role=replica",
             };
             await using var seed = new ConversationStoreDbContext(
                 new DbContextOptionsBuilder<ConversationStoreDbContext>()
@@ -265,9 +269,11 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
     private async Task<(string State, Guid? Evidence)> LatchAsync(Scope scope)
     {
         await using var db = scope.Conversations.CreateDbContext();
-        var latch = await db.EmergencyStopLatches.AsNoTracking().SingleAsync(value =>
-            value.TenantId == scope.Tenant && value.RelationshipId == scope.Relationship
-        );
+        var latch = await db
+            .EmergencyStopLatches.AsNoTracking()
+            .SingleAsync(value =>
+                value.TenantId == scope.Tenant && value.RelationshipId == scope.Relationship
+            );
         return (latch.State, latch.EvidenceId);
     }
 
@@ -287,9 +293,11 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
     private async Task<EmploymentRelationship> RelationshipAsync(Scope scope)
     {
         await using var db = scope.RelationshipFactory.CreateDbContext();
-        return await db.EmploymentRelationships.AsNoTracking().SingleAsync(value =>
-            value.TenantId == scope.Tenant && value.RelationshipId == scope.Relationship
-        );
+        return await db
+            .EmploymentRelationships.AsNoTracking()
+            .SingleAsync(value =>
+                value.TenantId == scope.Tenant && value.RelationshipId == scope.Relationship
+            );
     }
 
     private static Task<EmploymentRelationship?> StopAsync(Scope scope) =>
@@ -311,9 +319,15 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // interruption is possible.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: false);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: true);
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: true
+        );
 
-        var first = await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() => StopAsync(scope));
+        var first = await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() =>
+            StopAsync(scope)
+        );
         var rpc = Assert.IsType<RpcException>(first.InnerException);
         Assert.Equal(StatusCode.Unavailable, rpc.StatusCode);
         Assert.Equal([scope.Execution.ToString("D")], engine.Requests.Single().ActiveSessionIds);
@@ -322,14 +336,24 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         Assert.Equal(EmploymentRelationshipState.Active, (await RelationshipAsync(scope)).State);
         Assert.Equal(1, await DispatchStopRowsAsync(scope));
         Assert.Equal(["STOPPED"], await EffectiveStatesAsync(scope));
-        Assert.True(await scope.Fence.IsLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None));
+        Assert.True(
+            await scope.Fence.IsLatchedAsync(
+                scope.Tenant,
+                scope.Relationship,
+                CancellationToken.None
+            )
+        );
         await using (var db = scope.Conversations.CreateDbContext())
             Assert.Contains(
                 await db.OperationalSignals.ToListAsync(),
-                signal => signal.Code == "EVIDENCE_RECONCILIATION_PENDING" && signal.Category == "EMERGENCY_STOP"
+                signal =>
+                    signal.Code == "EVIDENCE_RECONCILIATION_PENDING"
+                    && signal.Category == "EMERGENCY_STOP"
             );
 
-        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() => StopAsync(scope));
+        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() =>
+            StopAsync(scope)
+        );
         Assert.Equal(2, engine.Requests.Count);
         Assert.Equal(EmploymentRelationshipState.Active, (await RelationshipAsync(scope)).State);
         Assert.Equal(("LATCHED", (Guid?)null), await LatchAsync(scope));
@@ -343,7 +367,11 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // DESIRED: with no in-flight execution there is nothing to interrupt, so the stop completes: latch EVIDENCE_CONFIRMED and StoppedEmergency.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: false);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: false);
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: false
+        );
         var stopped = await StopAsync(scope);
         Assert.Equal(EmploymentRelationshipState.StoppedEmergency, stopped!.State);
         Assert.Equal("EVIDENCE_CONFIRMED", (await LatchAsync(scope)).State);
@@ -355,8 +383,14 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // DESIRED: with a working client (no pending sessions) the stop completes; the pending retry reuses the original latch and correlation.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: false);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: true);
-        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() => StopAsync(scope));
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: true
+        );
+        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() =>
+            StopAsync(scope)
+        );
         engine.TemporalPresent = true;
         var stopped = await StopAsync(scope);
         Assert.Equal(EmploymentRelationshipState.StoppedEmergency, stopped!.State);
@@ -377,18 +411,32 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // accepted as an ordinary transition, and nothing is released: the latch, the dispatch-stop row and the effective state are unchanged.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: false);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: true);
-        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() => StopAsync(scope));
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: true
+        );
+        await Assert.ThrowsAsync<EmergencyStopReconciliationPendingException>(() =>
+            StopAsync(scope)
+        );
 
-        await Assert.ThrowsAsync<IllegalRelationshipTransitionException>(() => Transition(scope, EmploymentRelationshipState.Active));
-        await Assert.ThrowsAsync<ConstitutionalActionDeniedException>(() => Transition(scope, EmploymentRelationshipState.Paused));
+        await Assert.ThrowsAsync<IllegalRelationshipTransitionException>(() =>
+            Transition(scope, EmploymentRelationshipState.Active)
+        );
+        await Assert.ThrowsAsync<ConstitutionalActionDeniedException>(() =>
+            Transition(scope, EmploymentRelationshipState.Paused)
+        );
         Assert.Equal(EmploymentRelationshipState.Active, (await RelationshipAsync(scope)).State);
 
         Assert.Equal("LATCHED", (await LatchAsync(scope)).State);
         Assert.Equal(1, await DispatchStopRowsAsync(scope));
         Assert.Equal(["STOPPED"], await EffectiveStatesAsync(scope));
         await Assert.ThrowsAsync<ConversationStoppedException>(() =>
-            scope.Fence.ThrowIfLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None)
+            scope.Fence.ThrowIfLatchedAsync(
+                scope.Tenant,
+                scope.Relationship,
+                CancellationToken.None
+            )
         );
     }
 
@@ -435,7 +483,11 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // again (a new STOPPED version), and a release replayed with the first stop's authorisation is refused as stale.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: true);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: true);
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: true
+        );
         var stopped = await StopAsync(scope);
         Assert.Equal(EmploymentRelationshipState.StoppedEmergency, stopped!.State);
 
@@ -455,7 +507,11 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
                 "RELEASE_EMERGENCY_STOP",
                 "Synthetic release"
             );
-            var released = await Transition(scope, EmploymentRelationshipState.Active, firstAuthorization);
+            var released = await Transition(
+                scope,
+                EmploymentRelationshipState.Active,
+                firstAuthorization
+            );
             Assert.Equal(EmploymentRelationshipState.Active, released!.State);
             Assert.Equal("RELEASE_EMERGENCY_STOP", scope.Evidence.LastActionType);
         }
@@ -466,28 +522,55 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         Assert.Equal(["STOPPED", "RELEASED"], await EffectiveStatesAsync(scope));
         Assert.Equal("EVIDENCE_CONFIRMED", (await LatchAsync(scope)).State); // the insert-only latch is a historical record, not cleared
         Assert.Equal(1, await DispatchStopRowsAsync(scope)); // the fence row is never removed
-        Assert.False(await scope.Fence.IsLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None));
-        await scope.Fence.ThrowIfLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None);
+        Assert.False(
+            await scope.Fence.IsLatchedAsync(
+                scope.Tenant,
+                scope.Relationship,
+                CancellationToken.None
+            )
+        );
+        await scope.Fence.ThrowIfLatchedAsync(
+            scope.Tenant,
+            scope.Relationship,
+            CancellationToken.None
+        );
         await using (var db = scope.Conversations.CreateDbContext())
             Assert.Equal(
                 "QUEUED",
-                (await db.Executions.AsNoTracking().SingleAsync(value => value.ExecutionId == scope.Execution)).ProcessingState
+                (
+                    await db
+                        .Executions.AsNoTracking()
+                        .SingleAsync(value => value.ExecutionId == scope.Execution)
+                ).ProcessingState
             ); // the release does not complete, cancel or re-dispatch the halted execution
 
         // A second emergency after the release stops the relationship again.
         var again = await StopAsync(scope);
         Assert.Equal(EmploymentRelationshipState.StoppedEmergency, again!.State);
         Assert.Equal(["STOPPED", "RELEASED", "STOPPED"], await EffectiveStatesAsync(scope));
-        Assert.True(await scope.Fence.IsLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None));
+        Assert.True(
+            await scope.Fence.IsLatchedAsync(
+                scope.Tenant,
+                scope.Relationship,
+                CancellationToken.None
+            )
+        );
         await Assert.ThrowsAsync<ConversationStoppedException>(() =>
-            scope.Fence.ThrowIfLatchedAsync(scope.Tenant, scope.Relationship, CancellationToken.None)
+            scope.Fence.ThrowIfLatchedAsync(
+                scope.Tenant,
+                scope.Relationship,
+                CancellationToken.None
+            )
         );
 
         // The first stop's authorisation cannot release the second stop (stale), the relationship stays stopped.
         await Assert.ThrowsAsync<ConstitutionalActionDeniedException>(() =>
             Transition(scope, EmploymentRelationshipState.Active, firstAuthorization)
         );
-        Assert.Equal(EmploymentRelationshipState.StoppedEmergency, (await RelationshipAsync(scope)).State);
+        Assert.Equal(
+            EmploymentRelationshipState.StoppedEmergency,
+            (await RelationshipAsync(scope)).State
+        );
         Assert.Equal(["STOPPED", "RELEASED", "STOPPED"], await EffectiveStatesAsync(scope));
     }
 
@@ -500,18 +583,27 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // a historical record.
         var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: true);
         await using var _ = engine;
-        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: false);
+        var scope = await SeedAsync(
+            EmploymentRelationshipState.Active,
+            engine,
+            inFlightExecution: false
+        );
         await StopAsync(scope);
 
         await using var connection = new NpgsqlConnection(_db.ConnectionFor());
         await connection.OpenAsync();
         var table = "constitutional.employment_dispatch_stops";
-        foreach (var role in new[] { "ai_runtime_app", "constitutional_app", "bp_owner", "business_app" })
+        foreach (
+            var role in new[] { "ai_runtime_app", "constitutional_app", "bp_owner", "business_app" }
+        )
         {
             foreach (var verb in new[] { "UPDATE", "DELETE" })
             {
                 await Wc236DiagStopReleaseFixture.ExecuteAsync(connection, $"SET ROLE {role}");
-                var sql = verb == "UPDATE" ? $"UPDATE {table} SET stopped_at = now()" : $"DELETE FROM {table}";
+                var sql =
+                    verb == "UPDATE"
+                        ? $"UPDATE {table} SET stopped_at = now()"
+                        : $"DELETE FROM {table}";
                 var denied = await Assert.ThrowsAsync<PostgresException>(() =>
                     Wc236DiagStopReleaseFixture.ExecuteAsync(connection, sql)
                 );
@@ -521,24 +613,72 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         }
         Assert.True(await Privilege(connection, "ce_owner", table, "DELETE"));
         Assert.True(await Privilege(connection, "ce_owner", table, "UPDATE"));
-        Assert.False(await Privilege(connection, "business_app", "business.relationship_emergency_stop_latches", "DELETE"));
-        Assert.False(await Privilege(connection, "business_app", "business.relationship_emergency_stop_latches", "UPDATE"));
+        Assert.False(
+            await Privilege(
+                connection,
+                "business_app",
+                "business.relationship_emergency_stop_latches",
+                "DELETE"
+            )
+        );
+        Assert.False(
+            await Privilege(
+                connection,
+                "business_app",
+                "business.relationship_emergency_stop_latches",
+                "UPDATE"
+            )
+        );
         foreach (var role in new[] { "ai_runtime_app", "constitutional_app", "business_app" })
         {
-            Assert.False(await Privilege(connection, role, "business.employment_effective_stop_states", "UPDATE"));
-            Assert.False(await Privilege(connection, role, "business.employment_effective_stop_states", "DELETE"));
-            Assert.False(await Privilege(connection, role, "business.employment_effective_stop_states", "INSERT"));
-            Assert.True(await Privilege(connection, role, "business.employment_effective_stop_states", "SELECT"));
+            Assert.False(
+                await Privilege(
+                    connection,
+                    role,
+                    "business.employment_effective_stop_states",
+                    "UPDATE"
+                )
+            );
+            Assert.False(
+                await Privilege(
+                    connection,
+                    role,
+                    "business.employment_effective_stop_states",
+                    "DELETE"
+                )
+            );
+            Assert.False(
+                await Privilege(
+                    connection,
+                    role,
+                    "business.employment_effective_stop_states",
+                    "INSERT"
+                )
+            );
+            Assert.True(
+                await Privilege(
+                    connection,
+                    role,
+                    "business.employment_effective_stop_states",
+                    "SELECT"
+                )
+            );
         }
         var appendOnly = await Assert.ThrowsAsync<PostgresException>(() =>
-            Wc236DiagStopReleaseFixture.ExecuteAsync(connection, "DELETE FROM business.employment_effective_stop_states")
+            Wc236DiagStopReleaseFixture.ExecuteAsync(
+                connection,
+                "DELETE FROM business.employment_effective_stop_states"
+            )
         );
         Assert.Equal("55000", appendOnly.SqlState);
 
         // AIR's own view: its login sees exactly this tenant's row once the tenant setting is present (row-level security in force for it).
         await Wc236DiagStopReleaseFixture.ExecuteAsync(connection, "BEGIN");
         await Wc236DiagStopReleaseFixture.ExecuteAsync(connection, "SET LOCAL ROLE ai_runtime_app");
-        await Wc236DiagStopReleaseFixture.ExecuteAsync(connection, $"SELECT set_config('app.current_tenant_id', '{scope.Tenant:D}', true)");
+        await Wc236DiagStopReleaseFixture.ExecuteAsync(
+            connection,
+            $"SELECT set_config('app.current_tenant_id', '{scope.Tenant:D}', true)"
+        );
         await using (
             var count = new NpgsqlCommand(
                 $"SELECT count(*) FROM {table} WHERE relationship_ref = ai_runtime.employment_dispatch_relationship_key('{scope.Relationship.ToString("D").ToUpperInvariant()}')",
@@ -555,9 +695,17 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         await Assert.ThrowsAsync<PostgresException>(() => nonState.ExecuteNonQueryAsync());
     }
 
-    private static async Task<bool> Privilege(NpgsqlConnection connection, string role, string table, string privilege)
+    private static async Task<bool> Privilege(
+        NpgsqlConnection connection,
+        string role,
+        string table,
+        string privilege
+    )
     {
-        await using var command = new NpgsqlCommand("SELECT has_table_privilege(@r, @t, @p)", connection);
+        await using var command = new NpgsqlCommand(
+            "SELECT has_table_privilege(@r, @t, @p)",
+            connection
+        );
         command.Parameters.AddWithValue("r", role);
         command.Parameters.AddWithValue("t", table);
         command.Parameters.AddWithValue("p", privilege);
@@ -570,10 +718,17 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // DESIRED: CE ValidateAction's stop fence reads the fence row through the newest effective-state version (a RELEASED latest version lifts it);
         // the CE stop writers record a STOPPED version beside the fence row; no src file issues DELETE or UPDATE against the fence table.
         var root = RepositoryPaths.Root();
-        var ce = File.ReadAllText(Path.Combine(root, "src/constitutional-engine/Services/ConstitutionalEngineService.cs"));
+        var ce = File.ReadAllText(
+            Path.Combine(root, "src/constitutional-engine/Services/ConstitutionalEngineService.cs")
+        );
         Assert.Contains("FROM constitutional.employment_dispatch_stops f", ce);
         Assert.Contains("business.employment_effective_stop_states", ce);
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(ce, "business.record_employment_stop_state").Count);
+        Assert.Equal(
+            2,
+            System
+                .Text.RegularExpressions.Regex.Matches(ce, "business.record_employment_stop_state")
+                .Count
+        );
         var offenders = Directory
             .EnumerateFiles(Path.Combine(root, "src"), "*.*", SearchOption.AllDirectories)
             .Where(path => path.EndsWith(".cs") || path.EndsWith(".py") || path.EndsWith(".sql"))
@@ -598,10 +753,20 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // pending stop is never answered as complete.
         // (EmploymentRelationshipsController.StopAsync): only IllegalRelationshipTransition (409) is handled separately.
         var text = File.ReadAllText(
-            Path.Combine(RepositoryPaths.Root(), "src/business-platform/Controllers/EmploymentRelationshipsController.cs")
+            Path.Combine(
+                RepositoryPaths.Root(),
+                "src/business-platform/Controllers/EmploymentRelationshipsController.cs"
+            )
         );
-        var stop = text[text.IndexOf("public async Task<IActionResult> StopAsync(", StringComparison.Ordinal)..];
-        stop = stop[..stop.IndexOf("[HttpPost(\"{relationshipId:guid}/emergency-stop/release\")]", StringComparison.Ordinal)];
+        var stop = text[
+            text.IndexOf("public async Task<IActionResult> StopAsync(", StringComparison.Ordinal)..
+        ];
+        stop = stop[
+            ..stop.IndexOf(
+                "[HttpPost(\"{relationshipId:guid}/emergency-stop/release\")]",
+                StringComparison.Ordinal
+            )
+        ];
         Assert.Contains("Emergency Stop remains unresolved", stop);
         Assert.DoesNotContain("EmergencyStopReconciliationPendingException", stop);
         Assert.Contains("statusCode: 503", stop);
@@ -615,23 +780,52 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
         // HTTP read for a customer route, and the outbox service's own eligibility check reads the same effective state. The worker has no check of
         // its own. The interval from the last check to the provider response cannot be fenced by Business Platform: it is reported as residual, and
         // a stop landing in it is reconciled from the provider outcome by the existing delivery reconciliation.
-        var outbox = File.ReadAllText(Path.Combine(RepositoryPaths.Root(), "src/business-platform/Services/WhatsAppOutboxService.cs"));
+        var outbox = File.ReadAllText(
+            Path.Combine(
+                RepositoryPaths.Root(),
+                "src/business-platform/Services/WhatsAppOutboxService.cs"
+            )
+        );
         Assert.Contains("EmploymentEffectiveStopState.IsStoppedAsync", outbox);
         Assert.DoesNotContain("FROM constitutional.employment_dispatch_stops WHERE", outbox);
         var adapter = File.ReadAllText(
-            Path.Combine(RepositoryPaths.Root(), "src/business-platform/Services/WhatsAppCloudProviderAdapter.cs")
+            Path.Combine(
+                RepositoryPaths.Root(),
+                "src/business-platform/Services/WhatsAppCloudProviderAdapter.cs"
+            )
         );
         var dispatch = adapter[
-            adapter.IndexOf("public async Task<WhatsAppDispatchObservation> DispatchAsync(", StringComparison.Ordinal)..
+            adapter.IndexOf(
+                "public async Task<WhatsAppDispatchObservation> DispatchAsync(",
+                StringComparison.Ordinal
+            )..
         ];
-        dispatch = dispatch[..dispatch.IndexOf("public async Task<WhatsAppDispatchObservation> ReconcileAsync(", StringComparison.Ordinal)];
-        var checks = System.Text.RegularExpressions.Regex.Matches(dispatch, "stopFence\\.ThrowIfLatchedAsync").Count;
-        var lastCheck = dispatch.LastIndexOf("stopFence.ThrowIfLatchedAsync", StringComparison.Ordinal);
-        var send = dispatch.IndexOf("WhatsAppKeyVaultCredentials.ReadJsonAsync(", StringComparison.Ordinal);
+        dispatch = dispatch[
+            ..dispatch.IndexOf(
+                "public async Task<WhatsAppDispatchObservation> ReconcileAsync(",
+                StringComparison.Ordinal
+            )
+        ];
+        var checks = System
+            .Text.RegularExpressions.Regex.Matches(dispatch, "stopFence\\.ThrowIfLatchedAsync")
+            .Count;
+        var lastCheck = dispatch.LastIndexOf(
+            "stopFence.ThrowIfLatchedAsync",
+            StringComparison.Ordinal
+        );
+        var send = dispatch.IndexOf(
+            "WhatsAppKeyVaultCredentials.ReadJsonAsync(",
+            StringComparison.Ordinal
+        );
         Assert.Equal(3, checks);
         Assert.True(lastCheck > 0 && send > lastCheck);
         Assert.DoesNotContain("lock_employment_dispatch", dispatch);
-        var worker = File.ReadAllText(Path.Combine(RepositoryPaths.Root(), "src/business-platform/Services/WhatsAppOutboxWorker.cs"));
+        var worker = File.ReadAllText(
+            Path.Combine(
+                RepositoryPaths.Root(),
+                "src/business-platform/Services/WhatsAppOutboxWorker.cs"
+            )
+        );
         Assert.DoesNotContain("stopFence", worker);
     }
 
@@ -648,7 +842,9 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
             var engine = new FakeConstitutionalEngine { TemporalPresent = temporalPresent };
             var builder = WebApplication.CreateBuilder();
             builder.Configuration.Sources.Clear(); // environment, launch and host-level URL settings must not add endpoints
-            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["urls"] = "http://127.0.0.1:0" });
+            builder.Configuration.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["urls"] = "http://127.0.0.1:0" }
+            );
             builder.Logging.ClearProviders();
             builder.WebHost.ConfigureKestrel(kestrel =>
                 kestrel.ConfigureEndpointDefaults(listen => listen.Protocols = HttpProtocols.Http2)
@@ -683,15 +879,21 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
             );
             await app.StartAsync();
             engine._app = app;
-            engine.Url = app.Services
-                .GetRequiredService<IServer>()
+            engine.Url = app
+                .Services.GetRequiredService<IServer>()
                 .Features.Get<IServerAddressesFeature>()!
                 .Addresses.First(address => address.Contains("127.0.0.1"));
             // Warm-up so the first measured call is not lost to JIT and connection set-up: the gateway's own deadline is 200 ms.
             using (var channel = Grpc.Net.Client.GrpcChannel.ForAddress(engine.Url))
             {
-                var warm = new EmergencyStopRequest { ContractId = Guid.NewGuid().ToString("D"), StoppedBy = Guid.NewGuid().ToString("D") };
-                await new ConstitutionalService.ConstitutionalServiceClient(channel).TriggerEmergencyStopAsync(warm);
+                var warm = new EmergencyStopRequest
+                {
+                    ContractId = Guid.NewGuid().ToString("D"),
+                    StoppedBy = Guid.NewGuid().ToString("D"),
+                };
+                await new ConstitutionalService.ConstitutionalServiceClient(
+                    channel
+                ).TriggerEmergencyStopAsync(warm);
             }
             engine.Requests.Clear();
             return engine;

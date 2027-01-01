@@ -15,7 +15,9 @@ from conversation_layer.language import LanguageService
 from trial_planner_runtime import checked_composed_reply, violates_declared_guards
 
 ROOT = Path(__file__).resolve().parents[2]
-GUARDS = json.loads((ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8"))["guards"]
+GUARDS = json.loads((ROOT / "src/digital-marketing-agent/contracts/planner-declaration.v1.json").read_text(encoding="utf-8"))[
+    "guards"
+]
 DRAFT = "Thank you. Who are your customers?"
 ANSWERS = [
     {"reply": "Slow afternoons are common for bakeries. Who are your customers?"},

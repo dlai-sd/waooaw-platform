@@ -46,12 +46,13 @@ PRECEDENCE: Final = "Founder override, then environment setting, then default"
 def overlay_digest() -> str:
     """The digest of the overlay table this service loaded, so an operator can compare it with the Business Platform catalogue (WC236-R009)."""
     text = "\n".join(
-        f"{key}|{','.join(names)}|{','.join(CLOSED_WORDS.get(key, BOOLEAN_WORDS))}" for key, names in sorted(SWITCH_ENVIRONMENT.items())
+        f"{key}|{','.join(names)}|{','.join(CLOSED_WORDS.get(key, BOOLEAN_WORDS))}"
+        for key, names in sorted(SWITCH_ENVIRONMENT.items())
     )
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def effective_settings(switches: "RuntimeSwitches", environ: Mapping[str, str]) -> dict[str, object]:
+def effective_settings(switches: RuntimeSwitches, environ: Mapping[str, str]) -> dict[str, object]:
     """For each overlaid key: the value in force, where it came from, the static environment value, and whether that value is superseded or invalid."""
     rows: dict[str, dict[str, object]] = {}
     for key, names in sorted(SWITCH_ENVIRONMENT.items()):

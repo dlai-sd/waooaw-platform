@@ -958,11 +958,9 @@ public sealed class EmploymentRelationshipService
         relationship.StateVersion += 1;
         relationship.UpdatedAt = DateTimeOffset.UtcNow;
         relationship.StoppedAt =
-            targetState == EmploymentRelationshipState.StoppedEmergency
-                ? DateTimeOffset.UtcNow
-                : originatingStop is not null
-                    ? null
-                    : relationship.StoppedAt;
+            targetState == EmploymentRelationshipState.StoppedEmergency ? DateTimeOffset.UtcNow
+            : originatingStop is not null ? null
+            : relationship.StoppedAt;
         db.RelationshipStateHistory.Add(
             new RelationshipStateHistory
             {

@@ -329,7 +329,9 @@ class InductionPlannerHook:
             "actions": actions[:8],
             "observed": len(getattr(result, "facts", ())),
             "repeatsSuppressed": sum(
-                1 for reason in getattr(result, "refused_reasons", []) if reason in ("REPEATED_OBSERVATION", "OBSERVATION_NOT_POSSIBLE")
+                1
+                for reason in getattr(result, "refused_reasons", [])
+                if reason in ("REPEATED_OBSERVATION", "OBSERVATION_NOT_POSSIBLE")
             ),
         }
 

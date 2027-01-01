@@ -15,11 +15,7 @@ public interface IEffectiveStopReader
 /// <summary>Reads the dispatch-stop fence through the append-only versioned effective-state record: the newest version decides.</summary>
 public sealed class PostgresEffectiveStopReader(string connectionString) : IEffectiveStopReader
 {
-    public async Task<bool> IsStoppedAsync(
-        Guid tenantId,
-        Guid relationshipId,
-        CancellationToken ct
-    )
+    public async Task<bool> IsStoppedAsync(Guid tenantId, Guid relationshipId, CancellationToken ct)
     {
         var (connection, transaction) = await ScopedPostgres.OpenAsync(
             connectionString,

@@ -52,18 +52,21 @@ async def lifespan(_: FastAPI):
             "CREATE TABLE trial_allocations (trial_id TEXT PRIMARY KEY, customer_id TEXT NOT NULL, agent_type TEXT NOT NULL DEFAULT 'DMA', status TEXT NOT NULL, converted_at TEXT, new_subscription_id TEXT)",
         ):
             await session.execute(text(statement))
-        await session.execute(text(
-            "INSERT INTO billing_profiles VALUES ('DMA', 'FOUNDER_AUTHORIZED')"))
-        await session.execute(text("""INSERT INTO payment_intents (
+        await session.execute(text("INSERT INTO billing_profiles VALUES ('DMA', 'FOUNDER_AUTHORIZED')"))
+        await session.execute(
+            text("""INSERT INTO payment_intents (
             razorpay_payment_id, razorpay_order_id, customer_id, status, tenant_id,
             relationship_id, accepted_contract_id, contract_version, contract_hash,
             contract_acceptance_id, payment_consent_evidence_id, payment_evidence_id,
             agent_type, bundle_tier)
             VALUES (:payment_reference, 'order_wc059', :customer_id, 'CAPTURED', :tenant_id,
             :relationship_id, :accepted_contract_id, 3, :contract_hash,
-            :contract_acceptance_id, :consent_id, :payment_evidence_id, 'DMA', 'STARTER')"""), seed)
-        await session.execute(text(
-            "INSERT INTO trial_allocations (trial_id, customer_id, status) VALUES (:trial_id, :customer_id, 'ACTIVE')"), seed)
+            :contract_acceptance_id, :consent_id, :payment_evidence_id, 'DMA', 'STARTER')"""),
+            seed,
+        )
+        await session.execute(
+            text("INSERT INTO trial_allocations (trial_id, customer_id, status) VALUES (:trial_id, :customer_id, 'ACTIVE')"), seed
+        )
     yield
     await database.close_db()
 
@@ -77,10 +80,14 @@ if __name__ == "__main__":
     credentials = Path(os.environ["WAOOAW_WORKLOAD_CREDENTIALS"])
     workload = credentials / "workloads/billing-engine"
     server = uvicorn.Config(
-        app, host="127.0.0.1", port=int(os.environ["WBE_PRIVATE_PORT"]),
-        http=MutualTlsH11Protocol, ssl_keyfile=str(workload / "tls-key.pem"),
+        app,
+        host="127.0.0.1",
+        port=int(os.environ["WBE_PRIVATE_PORT"]),
+        http=MutualTlsH11Protocol,
+        ssl_keyfile=str(workload / "tls-key.pem"),
         ssl_certfile=str(workload / "tls-cert.pem"),
-        ssl_ca_certs=str(credentials / "trust/ca-bundle.pem"), ssl_cert_reqs=ssl.CERT_REQUIRED,
+        ssl_ca_certs=str(credentials / "trust/ca-bundle.pem"),
+        ssl_cert_reqs=ssl.CERT_REQUIRED,
     )
     server.load()
     server.ssl.minimum_version = ssl.TLSVersion.TLSv1_2

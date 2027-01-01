@@ -810,11 +810,17 @@ async def _run_profiling_turn(
             language=body.content.language,
             **new_call,
         )
-        text = render_reply(turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns, engagement=engagement)
+        text = render_reply(
+            turn, include_notice=answered_turns == 0, note=note, turn_number=answered_turns, engagement=engagement
+        )
         if hook is not None:
             # WC236-R022: what the planner found about the owner's sources (an address it could not read, a refused step) is said before the draft,
             # so the composer and the owner both see it.
-            said = [line for line in ((gate.planner_context or {}).get("ownerLines") or []) if isinstance(line, str) and line not in text]
+            said = [
+                line
+                for line in ((gate.planner_context or {}).get("ownerLines") or [])
+                if isinstance(line, str) and line not in text
+            ]
             if said:
                 text = "\n\n".join([*said, text])
             # R011: the agent speaks first, about something it already observed. A turn the agent starts is not counted against the chat allowance.
