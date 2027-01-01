@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: fd3e66e09b98b764697437b6dff45bf280e5e5766c4db4cf44078e6e35e02b6a
+contract_digest: 4f414c7a4fc830a2cd3416bd6b0ff23db54a1f9706dea2c5d5ca81df352dcc10
 implementation_scope: true
 result: PLANNED
 
@@ -118,3 +118,27 @@ requirements:
     observable_outcome: One source of truth for admitted skills, the DMA version, published layers and policies, languages, model policy and effective settings; every discrepancy reconciled or decided; the admission Demo trusts derives from a governed source and its artifact binding is verified against the running image
     test_path_or_plan: A reproducible read-back comparing admission, catalogue, declaration, published layers, live settings and the running image, with a test that fails on any new disagreement
     dependencies: none
+  - <<: *defaults
+    requirement_id: WC236-R019
+    source: Diagnostic batch 1 (stop and release), 1 January 2027; reference architecture 12.5. NEW; Founder to confirm inclusion
+    observable_outcome: Emergency stop reports completion only when new execution is prevented and in-flight execution is interrupted or its result suppressed, and reports pending otherwise; every stop consumer reads the current effective stop state; a release records a new effective state, restores dispatch and does not re-authorise halted work; a reservation stranded by a stop is reconciled from evidence of whether execution occurred
+    test_path_or_plan: The diagnostic stop and release tests turned into assertions of the desired behaviour on real Postgres; a deployed Constitutional Engine with and without Temporal; a live Demo stop and release through the customer UI
+    dependencies: WC236-R018
+  - <<: *defaults
+    requirement_id: WC236-R020
+    source: Diagnostic batch 4 (consecutive messages), 1 January 2027; reference architecture 12.1. NEW
+    observable_outcome: Consecutive or overlapping messages of one relationship are ordered so that a later message neither re-binds an earlier turn's mandate nor repeats an answered question; a failing planner, reader or composer stage degrades visibly and by stage
+    test_path_or_plan: Concurrency test with a slow model on the real turn pipeline; per-stage degradation test; a live Demo conversation of ten consecutive messages
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R021
+    source: Diagnostic batch 3 and the goal-status verification, 1 January 2027; reference architecture 12.3. NEW
+    observable_outcome: A hire holds its first conversation or the customer is told before paying; the mandate's goal predicate and the stored goal status agree on one value, verified on the real schema, and hire readiness is read by the existing mandate readiness check before payment is taken
+    test_path_or_plan: Real-Postgres mandate test for direct hire and trial hire; a hire refused before payment when not ready; a live Demo hire through the customer UI
+    dependencies: WC236-R018
+  - <<: *defaults
+    requirement_id: WC236-R022
+    source: Diagnostic batch 4 (stage influence), 1 January 2027; reference architecture 12.1. NEW; Founder decision required
+    observable_outcome: Each planner step's outcome reaches its next decision and the planner's decision influences the professional's action with repeat suppression, or until that is qualified the planner is not run on the trial path; reserves are not spent on steps that cannot change the reply
+    test_path_or_plan: Scripted and measured tests that a changed observation changes a later decision and the reply; calls and paise per turn within the budget set for the qualification run
+    dependencies: WC236-R001

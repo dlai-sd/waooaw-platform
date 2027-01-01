@@ -236,7 +236,9 @@ recovery obligation, measured or bounded quantities, and the evidence class. Dat
 **Path (V).** Web, BP conversation send, BP builds the envelope and asks for a reasoning reservation (absent for trial), PR
 router. The trial branch needs `operation is None`, mode TRIAL, lifecycle TRIAL_ACTIVE and an induction client. Inside
 `_dispatch_trial_induction` the stages run strictly in series: planner `before_turn`, reader (INDUCT tab only), adapter
-`INDUCTION_TURN` (HTTP to DMA, no model), `first_turn`, composer, `after_turn`. A stop from `before_turn` ends the turn.
+`INDUCTION_TURN` (HTTP to DMA, no model), `first_turn`, composer, `after_turn`. A stop from `before_turn` ends the turn, and so does
+an unreadable stop signal (a failing kill-switch read, with a "paused" line) before the adapter. Any other `before_turn` failure
+silently drops the planner, reader and composer together and changes the wording (Q: diag batch 4).
 
 **Stage predicates (V).** Every stage can run zero times. Planner needs `trial_planner_enabled` and a runner and mandate, and a
 runner exception is swallowed (the turn continues). Reader needs active relationship, non-blank text, INDUCT tab and a pass
@@ -259,6 +261,21 @@ planner 540, reader 540 (falls back to the planner figure), composer 70 paise. T
 the Demo rates. Worst-case reserved exposure per turn 7,090 paise; this is a reserve bound, not provider spend. Reader and
 composer wait at most the reader timeout (code default 8 s, Terraform default 12 s), sharing a pool of four workers; a late call
 still settles on its own. The planner has no wall-clock deadline in source.
+
+**Concurrency and stage influence (Q: diag batch 4).** The PR pipeline does not serialise messages of one relationship:
+overlapping turns run in parallel with no lock, nothing dropped or duplicated; the second message re-binds the first's
+mandate and repeats a question the first answered; the turn that finishes last owns the stored state. The open tranche after the
+owner's first answer is T2 (12,000 cumulative), not T1 (8,000). Each accepted step is gate-checked twice (two Billing
+`remaining` POSTs per costed check), and a no-op OBSERVE is priced as a model call (reserve and release 540). The planner can
+observe only targets declared on an earlier turn, so the first reply cannot be informed by an observation. Nothing detects that
+an OBSERVE saw nothing; the repair counts (5 `CAPABILITY_NOT_DECLARED`, 2 `STEP_CAP`) reproduce under scripting. Ten-message
+replay: 74 model calls (56 planner, 9 reader, 9 composer), 38 no-op OBSERVE steps, 474 paise settled against 56,250 reserved,
+1,545 Business Platform calls. The planner's run result is consumed only through `facts` and `stop_reason`: five planner
+behaviours, a raising model and a mid-turn stop gave byte-identical replies; its model input carries nothing from the previous
+step; it matters only through OBSERVE with a target, for one first-contact sentence. `observationFailed` is derived from
+missing references, not from a failed attempt. Verdict by stage: planner decorative or redundant, reader decisive (its
+next-piece hint advisory), adapter decisive, composer decisive in permission and redundant when it echoes the draft. Scripted
+answers show what the code lets each stage change, not the real models' quality.
 
 **Latency (V structure, inference on dominance).** The chain is serial, each planner step carries several signed BP and Billing
 POSTs, and the planner loop is the probable dominant term. `trial.measure` records `latency_ms` from just before the tool
@@ -327,19 +344,27 @@ call, and none covers a hired turn falling to `PROFESSIONAL_RESPONSE` on default
    completes the relationship as Active in a separate transaction.
 6. Goal confirmation (`CONFIRM_PLAN` with plan digest) verifies the goal after the relationship is Active.
 
-**Failure windows (V).** Billing committed but BP still ActivationPending: replay is safe (first answer returned). Crash after
-link, before carry-over, leaves a link with partial carry; the code comment says carry-over "is retried safely", but no caller
-re-runs it and a repeat confirm exits at step 1, so an incomplete carry-over is not healed by this path. Double-confirm is
-guarded by the link primary key, `ON CONFLICT DO NOTHING` clauses, the activation intent index and the deterministic workflow id.
+**Failure windows (V, Q: diag batch 3).** Billing committed but BP still ActivationPending: replay is safe (first answer
+returned). Crash after link, before carry-over, leaves a link with partial carry; the code comment says carry-over "is retried
+safely", but no caller re-runs it. A COMPLETED intent exits at step 1; a non-COMPLETED repeat fails validation with
+`FROM_TRIAL_ALREADY_CONVERTED` against its own link. So a partial carry is not healed by this path and "carry done" is never
+recorded. The link key is the hire relationship: two hire relationships validated before either links can both link to the same
+trial, each with a full copy. Double-confirm of one hire is guarded by the link primary key, `ON CONFLICT DO NOTHING` clauses,
+the activation intent index and the deterministic workflow id.
 
 **Authority and the trial side (V).**
 - No mandate is created at conversion: `OperationalMandateResolver` builds one per turn. A hire mandate needs state Active,
-  accepted contract and authority snapshot, an ACTIVE admission, a runtime binding matching the accepted skill version, and an
-  ACTIVE goal with a VERIFIED decision. A trial hire's goal is PROPOSED until the owner confirms, so the full mandate is blocked
-  until then (`GoalNotVerified`). Engagement mode is `LIVE`.
+  accepted contract and authority snapshot, an ACTIVE admission, a runtime binding matching the accepted skill version, and a
+  goal with status `ACTIVE` and a VERIFIED decision. **The `relationship_goals` status constraint refuses `ACTIVE`, on the
+  repository schema and on Demo (read 1 Jan 2027), and no source writes it** (direct hires store `ACCEPTED`, trial hires and
+  the workbench store `PROPOSED`); the workspace display maps any other status to "ACTIVE". On that schema no goal can satisfy
+  the resolver, so every hired turn that needs a mandate resolves `GoalNotVerified`, including after the owner confirms the
+  goal. Existing tests use an in-memory store that accepts `ACTIVE`. Evidence: `validation/evidence/wc236/goal-status-verification.md`.
+  Payment is captured and activation runs before any readiness read, so a hire that cannot answer is already charged.
+  Engagement mode is `LIVE`.
 - The trial relationship is left as `TrialActive`. `TrialEndService` ends only trials that Billing reports EXPIRED; a CONVERTED
-  trial is skipped on every poll and stays in its ordered query of 25, so converted trials can crowd out expired ones
-  (follows from the code; untested). No retention mark is written for a converted trial.
+  trial is skipped on every poll and stays in its ordered query of 25, so 25 converted trials ahead of an expired one stop it
+  being ended (Q). No retention mark is written for a converted trial, so it is never purged.
 - The trial keeps its advisory authority until its own expiry: the conversation lifecycle check reads only the local binding.
 - The trial grant lot is not expired at conversion; it lapses on its date. The hire's lot is a separate period credit on a
   subscription account. The trial spend cap, planner state and pass are untouched.
@@ -350,9 +375,10 @@ guarded by the link primary key, `ON CONFLICT DO NOTHING` clauses, the activatio
 
 **Memory (V).**
 - Copied: eligible `context_facts` of the trial relationship, excluding Google-derived facts and OBSERVED facts older than 30
-  days, written as PLATFORM facts with provenance, evidence, observation date and expiry; `source_ref` is not persisted.
-  Observation-pipeline facts are not copied.
-- Linked by reference only: PREVIEW and PLAN ids (source scan at most the 200 newest declarations), lesson ids, and the
+  days, written with writer `PLATFORM` with provenance, evidence, observation date and expiry; `source_ref` is not persisted;
+  retraction markers are carried and still effective. Observation-pipeline facts are not copied.
+- Linked by reference only: PREVIEW and PLAN ids (the source scan takes the 200 newest declarations before filtering, so a
+  noisy trial hid 57 of 103 previews in a test), lesson ids, and the
   continuity pieces PUZZLE, PROFILE, PLAN, GOALS (read-only projection capped at 200).
 - **Nothing dereferences the references.** The only consumers are the continuity HTTP read, package fit, goal confirmation and
   the trial-hire check. The employed loop reads the hire relationship's own `context_facts`, goals, offers, workstreams and
@@ -382,12 +408,13 @@ when settlement fails.
 | Class | Content | Hold | Recovery |
 |---|---|---|---|
 | Thrown exception or timeout on the PR settle or release | Returned | Stays RESERVED; the port swallows the error and ignores the false return | None; the docstring claim "billing's own expiry returns it" is false for wallet reservations |
-| Non-2xx (409 changed amount or already resolved, 404) | Returned | Same | None |
+| Non-2xx: 409 (changed amount or already resolved) | Returned | Not a stuck hold: the reservation is already terminal, so the later call's cost is unrecorded (404 and 5xx were not produced by the real routes; they take the same `status_code == 200` branch) | None |
 | AIR or BP evidence settle fails (for example actual above ceiling) | Model text withheld; AIR stores UNRESOLVED | PR settles the whole reserve (540 or 70) then raises a timeout; customer gets rules-based or declared wording | Settled at the reserve, an upper bound; never corrected |
-| Lost response, Billing committed | Returned | SETTLED; replay with the same amount returns the stored receipt, a different amount gets 409 | Idempotent |
+| Lost response, Billing committed | Returned | SETTLED at the actual amount (9 paise in the test), not stuck; replay with the same amount returns the stored receipt, a different amount gets 409 | Idempotent; nothing retries it |
 | PR bridge times out at 12 s while AIR completes | AIR result may be stored COMPLETED but is not released | PR settles the reserve | None |
 | Partial commit | Billing settle is one transaction (entry, balance derived by query); a log may claim SETTLED on a rolled-back transaction (telemetry is emitted before commit) | The cross-service gap is PR settle versus AIR and BP evidence, two calls | None |
-| Uncertain provider outcome | Withheld or fallback | Actual stays at the whole reserve; never moved to UNKNOWN | Conflict case `GENERATION_IDEMPOTENCY_BINDING_CONFLICT` keeps the hold deliberately |
+| Uncertain provider outcome | Withheld or fallback | SETTLED at the whole reserve (540 or 70): a recorded charge for exposure, over-recording; never UNKNOWN | Only `GENERATION_IDEMPOTENCY_BINDING_CONFLICT` keeps the hold (RESERVED, deliberate, warned) |
+| Billing outage on the next reserve | Planner shows the owner the cap line (`BUDGET_SPENT`, "still learning"); reader and composer fall back silently | No reserve, so no model call | None |
 Replay safety: a replayed turn finds the pass consumed or the hold not RESERVED, gets no pass, PR releases at 0 (409, swallowed);
 no second model call and no double charge. Reservation expiry of 900 s is used only by the proof route.
 
@@ -407,7 +434,16 @@ Billing (in-memory holder, reports `reasoningSpend` in the terminal event); BP's
 reserve releases the hold; if PR actually ran, the later close finds a non-RESERVED hold and that turn is never billed
 (under-charge).
 
-**Exposure and concurrency (V).** A trial reserve is refused unless reserved + settled + new is within the cap (20,000 paise) and
+**Exposure and concurrency (V).** Stuck 540-paise holds refuse the next reserve after 14 in T1, 22 in T2, 29 in T3 and 37 in
+T4; 14 stuck T1 holds hold 7,560 paise against about 126 paise of real cost (Q: diag batch 2); the refusal shows no message to
+the owner in T1 to T3. 540 is eight times the largest call the binding can cost (66 paise). Path B additionally: an owner
+`RuntimeError` (for example "Workload credential is not yet available") after the provider answered is outside the handler's
+caught exceptions, so nothing is stored, the claim is taken and the reservation stays RESERVED; when BP later reconciles to
+SETTLED, the withheld content is never restored (settled cost with permanently unavailable text). Path C: a thrown close is a
+stuck hold; a dispatch failure followed by a completed run is unbilled consumption. Three different states must not be
+confused: a stuck hold (over-restriction), unrecorded real spend (under-recording) and unbilled consumption. Business Platform
+cost is never below PR's and at most 1 paise above across the token pairs tested. 12 concurrent ledger reserves and 30 concurrent
+route reserves never over-reserve. A trial reserve is refused unless reserved + settled + new is within the cap (20,000 paise) and
 the released tranche (T1 40% = 8,000 paise). One hold is at most 540 paise; stuck holds reduce availability, not the spend
 bound. Reserves take a per-relationship advisory lock and `SELECT ... FOR UPDATE` on the account row.
 
@@ -430,8 +466,10 @@ committed as StoppedEmergency under row locks.
 
 **CE (V\*).** One transaction writes the dispatch-stop row and the evidence event. It then signals Temporal per session, but the
 Temporal client is optional and not registered in CE's `Program.cs`, and CE receives no Temporal setting in Terraform; when
-the client is null every session is reported pending. Consequence (source-derived, not run): when in-flight executions exist,
-BP receives "pending" and returns 503 without reaching StoppedEmergency. A parallel stop in PR's `routers/emergency_stop.py`
+the client is null every session is reported pending. Pending arises only when executions are in flight; with none a no-client
+CE lets the stop complete. Confirmed (Q: diag batch 1): with executions in flight BP receives "pending", throws the
+reconciliation-pending exception (HTTP 503), the latch stays LATCHED, the relationship stays Active, the fence row exists and
+every retry stays pending while CE has no client. A missing interruption capability is therefore not a completed stop. A parallel stop in PR's `routers/emergency_stop.py`
 writes CE only, with no BP latch.
 
 **Prevention of new execution (V).**
@@ -446,7 +484,8 @@ writes CE only, with no BP latch.
   never set in production. `timeline_for_run`, which builds the timeline with CE checks before and after the provider call, has
   no non-test caller found.
 - Trial model resolve checks only the pass's own stored `stopped` flag (no pre-provider re-check); the employed path has three
-  re-checks through `authorize()`.
+  re-checks through `authorize()`. The trial planner does not see a Business Platform stop mid-turn: a 4-step run made 4 model
+  reserves (540 paise) and 3 observation reserves (100 paise) after the stop landed (Q: diag batch 1).
 
 **Interruption of in-flight execution (V).** No code cancels the AIR provider call or the HTTP request to AIR. The conversation
 workflow marks the execution STOPPED and cancels its activity with TRY_CANCEL (cancellation reaches the activity on heartbeat),
@@ -455,15 +494,19 @@ but CE's own signal is not sent (above); PR signals Temporal only at a dispatch 
 **Suppression of results (V).** AIR `save` takes the lock first, so a result after a stop raises
 `EmploymentDispatchStoppedError`, is not stored and surfaces as HTTP 423 `GENERATION_STOPPED`; the workflow drops late events;
 timeline and scheduler results after a stop are recorded as HALTED; BP ingest refuses events after a stop; a BP send after the
-stop records a STOPPED execution. WhatsApp gap: `BeginDispatchAsync` commits DISPATCHING, then the provider send runs with no
-lock held, so a stop in that window still sends.
+stop records a STOPPED execution. WhatsApp: `BeginDispatchAsync` commits DISPATCHING and the provider send then runs without a
+lock, but the provider adapter re-checks the latch three times after dispatch begins (the last just before the HTTP call for a
+customer route), so only the interval from the last check to the provider response is unfenced (source-level; the worker itself
+has no check).
 
 **Settlement of incurred cost (V\* for the first point).**
 - A stop landing between AIR `reserve` and `begin_dispatch` raises `EmploymentDispatchStoppedError`, a `RuntimeError` that is
   not in the handler's caught exceptions (`ValueError, OSError, TimeoutError, httpx.HTTPError`), so the reservation is neither
   released nor settled; no conversation-reservation sweeper was found, so it stays RESERVED until reconciled.
 - A stop after the provider starts: the gateway settles actual tokens before the post-call `authorize()`, then the text is
-  discarded. Settlement remains permitted after a stop.
+  discarded (HTTP 423, nothing stored). Settlement remains permitted after a stop. A discarded trial call is charged the full
+  reserve (540 or 70 paise) because PR treats any non-200 from AIR, including 423, as unresolved; PR's wallet and AIR/BP's
+  allowance can both charge one discarded call.
 - The timeline does not release a spend reserved before its second barrier check halts the step.
 - Billing has no stop awareness; a halted call's cost has no stop-specific owner.
 
@@ -472,12 +515,16 @@ lock held, so a stop in that window still sends.
 target state Active or Paused; it records evidence and a history row. It changes only relationship state: the latch table allows
 only LATCHED and EVIDENCE_CONFIRMED with DELETE revoked, `employment_dispatch_stops` has INSERT and SELECT grants and no UPDATE or
 DELETE, and no code removes rows. Every latch and dispatch-stop check therefore keeps refusing after release, so a restored
-Active relationship does not regain dispatch (source-derived; not run). Halted work is discarded and not resumed; a stop retry
-after release is rejected as evidence reuse. The Web has no release route, only the generated client.
+Active relationship does not regain dispatch (Q: diag batch 1). The latch, the dispatch-stop row and `StoppedAt` (a third
+refusal indicator) all persist. No runtime login can update or delete the row; the table owner role `ce_owner` can, and no
+source does. Release from the pending-stop state is an ordinary Active to Paused transition with the release flag, with the
+latch still LATCHED. Halted work is discarded and not resumed; a stop retry after release is rejected as evidence reuse, so a
+second real emergency cannot use the stop path. The Web has no release route, only the generated client.
 
 **Races (V).** The advisory lock serialises BP latch, CE and AIR claims: a claim, dispatch, save or ingest either commits before
 the stop or sees it. Outside the lock: the provider call, the WhatsApp send and the CE `ValidateAction` read. Latch written but
-CE fails: customer protected by the fence, evidence pending. Executions created after the CE execution snapshot are missing from
+CE fails: customer protected by the fence, evidence pending. CE's 200 ms BP deadline with a channel per call missed on a cold
+first call in a test (CE's own budget is 100 ms); production cold-start exposure is unverified. Executions created after the CE execution snapshot are missing from
 the CE session list but still blocked by the fence.
 
 **Configuration (C).** BP has `ConstitutionalEngine__GrpcUrl`; PR has `TEMPORAL_ADDRESS` in Demo only; BP `Temporal__Host` in
@@ -498,18 +545,21 @@ Provider webhook, BP receiver, Billing lifecycle credits the next period lot. Im
 ### 12.7 Diagnostic confirmation of sections 12.1 to 12.5 (characterisation tests, unchanged code)
 
 Four batches of deterministic Docker tests ran against `b2c9970d3` (147 new tests, all passing; no paid inference; real Postgres
-where stated in the records). They confirm, qualify or correct the statements above. **Where this section and 12.1 to 12.5
-differ, this section governs.** Each record holds the per-scenario tables, source references and commands:
-`validation/evidence/wc236/diag-batch1-stop-release.md`, `diag-batch2-settlement-failure.md`, `diag-batch3-trial-to-hire.md`,
-`diag-batch4-profiling-conversation.md`. Tests are selected by file name `test_wc236_diag_*` and `Wc236Diag*`. Status: Q (tested).
+where stated in the records). Their confirmed findings and corrections are **folded into 12.1 to 12.5 above** (marked Q with
+the batch), and one bounded check of the goal-status contradiction is in 12.3 (repository and Demo evidence kept apart). This
+section is kept as the change record and the list of what the tests did not exercise. Each record holds the per-scenario
+tables, source references and commands: `validation/evidence/wc236/diag-batch1-stop-release.md`,
+`diag-batch2-settlement-failure.md`, `diag-batch3-trial-to-hire.md`, `diag-batch4-profiling-conversation.md`,
+`goal-status-verification.md`. Tests are selected by file name `test_wc236_diag_*` and `Wc236Diag*`. Pre-existing fixed-date
+test failures are recorded separately in `preexisting-fixed-date-test-failures.md`. Status: Q (tested).
 
-**Corrections to 12.1 to 12.5**
+**Change record: corrections to 12.1 to 12.5**
 
 | Section | Corrected statement |
 |---|---|
 | 12.1 | An unreadable stop signal ends the turn with a "paused" line before the adapter. Any other `before_turn` failure silently drops the planner, reader and composer together and changes the wording. The planner can observe only targets declared on an earlier turn. Messages of one relationship are not serialised: overlapping turns run in parallel, the second re-binds the first's mandate and repeats a question the first answered, and the turn that finishes last owns the stored state. After the owner's first answer the open tranche is T2 (12,000 cumulative), not T1. Each accepted step is gate-checked twice. |
 | 12.3 | The link key is the hire relationship, so two hires validated before either links can both link to the same trial with a full copy each. A non-COMPLETED repeat after a partial carry fails with `FROM_TRIAL_ALREADY_CONVERTED` against its own link, so a partial carry is not healed by this path and "carry done" is never recorded. Starvation needs 25 converted trials ahead of an expired one. The preview scan takes the 200 newest declarations before filtering. Carried SAID facts are rewritten with writer `PLATFORM`. |
-| 12.3 authority | The mandate resolver requires goal status `ACTIVE`; the repository schema constraint refuses that value and nothing writes it, so on the repository schema no goal can satisfy the resolver, direct hires included (`GOAL_NOT_VERIFIED`). Payment is captured and activation runs before any readiness read, so a hire that cannot answer is already charged. Whether Demo's schema differs is unverified. |
+| 12.3 authority | The mandate resolver requires goal status `ACTIVE`; the repository schema constraint refuses that value and nothing writes it, so on the repository schema no goal can satisfy the resolver, direct hires included (`GOAL_NOT_VERIFIED`). Payment is captured and activation runs before any readiness read, so a hire that cannot answer is already charged. Whether a deployed view or other path supplies such a goal was not enumerated; Demo's constraint was read on 1 January 2027 and is identical to the repository (`goal-status-verification.md`). |
 | 12.4 | An uncertain provider outcome leaves the trial hold SETTLED at the full reserve (540 or 70), not held; neither case becomes UNKNOWN. Only a binding conflict keeps a hold. A 409 on settle means the hold was already terminal, so the later cost is unrecorded. A lost reply after commit is SETTLED at the actual amount. A thrown close or release is a stuck hold. A dispatch failure followed by a completed run is unbilled consumption. An owner `RuntimeError` after the provider answered escapes the generation handler: nothing stored, claim taken, reservation left RESERVED. Healing settlement through reconcile never restores withheld content. |
 | 12.5 | Pending arises only when executions are in flight. Release in the pending state is an ordinary Active to Paused transition with the latch still LATCHED. After a valid release the latch, the dispatch-stop row and `StoppedAt` all persist; a second emergency cannot use the stop path. The WhatsApp provider adapter re-checks the latch three times after dispatch begins; only the interval from the last check to the provider response is unfenced. The trial model pass settles the full reserve for any non-200 including 423, and two ledgers can both charge one discarded call. The trial planner does not see a Business Platform stop mid-turn (a run made 4 model reserves and 3 observation reserves after it landed). |
 
