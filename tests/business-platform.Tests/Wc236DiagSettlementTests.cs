@@ -148,6 +148,38 @@ public sealed class Wc236DiagSettlementTests
 
     private static ReasoningSpend Spend(long units) => new(units, units * 360, 2, "turn_1");
 
+    [Fact]
+    public async Task WC236_ClosingATrialTurnNeverAsksBillingForAnEmployedAllowance()
+    {
+        // A trial turn holds no employed allowance. Billing answers 422 to the probe, which left the customer with "the outcome is unknown" for a settled turn.
+        var trial = Wc225Kit.Mandate(Wc225Kit.TenantA, Wc225Kit.Rel1) with
+        {
+            EngagementMode = "TRIAL",
+        };
+        var billing = new Wc225Billing { Maximum = 4 };
+        var flaky = new Wc236FlakyBilling(billing) { ReconcileThrows = Down };
+        var mandates = new Wc225Mandates();
+        mandates.ByIdempotency[trial.IdempotencyIdentity] = Wc225Kit.MandateJson(trial);
+        var reservations = new BillingReasoningReservations(
+            flaky,
+            new InMemoryReasoningReservationLedger(new Wc225Clock(Wc225Kit.Now)),
+            Wc225Kit.BothOn(),
+            new Wc225Clock(Wc225Kit.Now),
+            mandates: mandates
+        );
+
+        await reservations.CloseRetryableAsync(
+            Wc225Kit.TenantA,
+            Wc225Kit.Rel1,
+            trial.IdempotencyIdentity,
+            Guid.NewGuid(),
+            null,
+            default
+        );
+
+        Assert.Empty(billing.Calls);
+    }
+
     // ------------------------------------------------------------------------------------------------------------------------------------
     // C: the employed loop allowance (BillingReasoningReservations.CloseAsync / ReleaseAsync)
 

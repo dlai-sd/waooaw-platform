@@ -252,6 +252,28 @@ public static class ReasoningAllowanceIdentity
     private static string? Text(JsonObject node, string name) =>
         node[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
+    /// <summary>
+    /// Only an employed, live relationship holds a reasoning allowance. A trial or advice-only hire never reserves one, so closing its turn must not ask
+    /// billing for one: billing answers 422 and the customer would see an unknown outcome for an already settled turn.
+    /// </summary>
+    // WC236-R003: the advice-only profiling envelope runs under the per-hire setup grant, never the employed allowance.
+    public static bool HoldsEmployedAllowance(OperationalMandateV1 mandate) =>
+        mandate.RelationshipLifecycle == "ACTIVE"
+        && mandate.EngagementMode == "LIVE"
+        && !mandate.BudgetAllowanceRef.StartsWith(
+            OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+            StringComparison.Ordinal
+        );
+
+    public static bool HoldsEmployedAllowance(JsonObject mandate) =>
+        Text(mandate, "relationshipLifecycle") == "ACTIVE"
+        && Text(mandate, "engagementMode") == "LIVE"
+        && Text(mandate, "budgetAllowanceRef") is { } budget
+        && !budget.StartsWith(
+            OperationalMandateResolver.HireAdvisoryBudgetPrefix,
+            StringComparison.Ordinal
+        );
+
     private static Guid? Id(JsonObject node, string name) =>
         Guid.TryParse(Text(node, name), out var id) && id != Guid.Empty ? id : null;
 }
@@ -489,13 +511,7 @@ public sealed class BillingReasoningReservations(
     )
     {
         if (
-            mandate.RelationshipLifecycle != "ACTIVE"
-            || mandate.EngagementMode != "LIVE"
-            // WC236-R003: the advice-only profiling envelope runs under the per-hire setup grant, never the employed allowance.
-            || mandate.BudgetAllowanceRef.StartsWith(
-                OperationalMandateResolver.HireAdvisoryBudgetPrefix,
-                StringComparison.Ordinal
-            )
+            !ReasoningAllowanceIdentity.HoldsEmployedAllowance(mandate)
             || !ProfessionalLoopSwitches.On(configuration, mandate.ProfessionalType)
             || !await LayersPublishedAsync(mandate.ProfessionalType, ct)
         )
@@ -649,6 +665,7 @@ public sealed class BillingReasoningReservations(
                 );
             if (
                 found is null
+                || !ReasoningAllowanceIdentity.HoldsEmployedAllowance(found)
                 || ReasoningAllowanceIdentity.From(found) is not { } parts
                 || !ProfessionalLoopSwitches.On(configuration, parts.ProfessionalType)
             )

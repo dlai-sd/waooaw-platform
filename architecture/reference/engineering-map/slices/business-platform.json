@@ -6443,8 +6443,8 @@
   },
   {
    "path": "src/business-platform/Services/TrialPass/ProfessionalReasoningReservations.cs",
-   "sha": "a54bd1b11cd7bec4",
-   "lines": 789,
+   "sha": "70a69c5fda6dde38",
+   "lines": 806,
    "symbols": [
     "record ReasoningReservation:19",
     "class ReasoningModes:34",
@@ -6454,16 +6454,16 @@
     "class ProfessionalLoopSwitches:115",
     "record ReasoningAllowanceParts:133",
     "class ReasoningAllowanceIdentity:146",
-    "interface IReasoningReservationLedger:260",
-    "class InMemoryReasoningReservationLedger:267",
-    "interface IEmployedReservationProof:300",
-    "class EmployedReasoningReservationProof:317",
-    "interface IReasoningMandates:371",
-    "interface IReasoningPassUsage:382",
-    "interface IProfessionalReasoningReservations:393",
-    "class ReasoningCloseIncompleteException:438",
-    "class NoReasoningReservations:440",
-    "class BillingReasoningReservations:469"
+    "interface IReasoningReservationLedger:282",
+    "class InMemoryReasoningReservationLedger:289",
+    "interface IEmployedReservationProof:322",
+    "class EmployedReasoningReservationProof:339",
+    "interface IReasoningMandates:393",
+    "interface IReasoningPassUsage:404",
+    "interface IProfessionalReasoningReservations:415",
+    "class ReasoningCloseIncompleteException:460",
+    "class NoReasoningReservations:462",
+    "class BillingReasoningReservations:491"
    ]
   },
   {
@@ -10784,8 +10784,8 @@
   },
   {
    "path": "tests/business-platform.Tests/TrialPass/Wc225EmployedPassTests.cs",
-   "sha": "58fe65a5550a5df1",
-   "lines": 1096,
+   "sha": "5a3901787af140ae",
+   "lines": 1097,
    "symbols": [
     "class Wc225EmployedPassTests:14"
    ]
@@ -11255,8 +11255,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc225F/Wc225IsolationTests.cs",
-   "sha": "43967ce417d30ac1",
-   "lines": 505,
+   "sha": "ffd38991d8fd0c01",
+   "lines": 508,
    "symbols": [
     "class Wc225Clock:17",
     "class Wc225SilentDenials:22",
@@ -11265,7 +11265,7 @@
     "class Held:91",
     "class Wc225Mandates:171",
     "class Wc225Kit:190",
-    "class Wc225IsolationTests:344"
+    "class Wc225IsolationTests:347"
    ]
   },
   {
@@ -11603,8 +11603,8 @@
   },
   {
    "path": "tests/business-platform.Tests/Wc236DiagSettlementTests.cs",
-   "sha": "4e2e14d6822db26f",
-   "lines": 559,
+   "sha": "9600a54a32908497",
+   "lines": 591,
    "symbols": [
     "class Wc236FlakyBilling:20",
     "class Wc236ListLogger:78",
