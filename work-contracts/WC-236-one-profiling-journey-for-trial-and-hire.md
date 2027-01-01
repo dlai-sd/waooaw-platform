@@ -1,18 +1,43 @@
-# WC-236 - One profiling journey for trial and hire: the same jigsaw, score and proposal (PROPOSED NUMBER)
+# WC-236 - Professional induction, business understanding and intelligence convergence across trial, direct hire and trial-to-hire (PROPOSED NUMBER; working title, the file name keeps its original slug)
 
 ## Record Control
 
 | Field | Value |
 |---|---|
 | Office | Platform IT Expert (Office 10, INST-010) prepares; the Founder accepts and merges |
-| Status | **GROOMED (1 January 2027). IMPLEMENTATION NOT AUTHORISED; no WC-236 implementation starts without further Founder direction.** Opened on the Founder's direction of 31 December 2026 as the follow-on to WC-235 R004. Needs the Founder's approval of the number, the roadmap deviation and the design below |
+| Status | **PROPOSED. IMPLEMENTATION NOT AUTHORISED (Founder direction, 1 January 2027).** Findings, requirements R001 to R009 and the ledger are retained as the starting point; R010 to R014 are candidates only. The contract is revised after WC-235's formal deployment and the integrated native AI UX testing round, and is then returned for Founder review; it does not expand into a general platform transformation. Opened on the Founder's direction of 31 December 2026 as the follow-on to WC-235 R004. Needs the Founder's approval of the number, the roadmap deviation and the design |
 | Number | WC-236 is the next unused number after WC-235. WC-168 to WC-173 stay reserved |
 | Roadmap | Not listed in `ROADMAP.md`. The roadmap deviation needs the Founder's written approval (FR-006). `ROADMAP.md` is not edited |
 | Upstream | WC-220 (AI-native trial), WC-228 and WC-229 (professional intelligence), WC-232 (native AI customer experience), WC-235 (defects and root causes) |
 
 ## Outcome
 
-The trial is an envelope around a skill: customer profiling. A hired professional uses the same skill, jigsaw and conversation, in the same native workspace, until the profile yields a score and a proposal. For a hire, more profiling leads the score to a suggestion to the customer: upgrade, or stay with the current package (WC-232 S08, package fit). Profiling works the same whether it happens in a trial or after a hire; only the envelope differs.
+The business outcome is **professional induction, business understanding and competent DMA intelligence across trial, direct hire and trial-to-hire engagements**. It is not to extend the trial's profiling mechanism to hired customers. DMA inducts itself into a customer's business irrespective of how the customer engages it; the engagement only supplies authority, entitlement and commercial boundary. Reusing the trial's jigsaw, score and proposal is one means, to be kept where it is correct (WC-232 S08 package fit follows professional diagnosis, it is not its purpose).
+
+## Founder direction and architectural principles (1 January 2027)
+Status stays **PROPOSED; implementation is not authorised**. The findings, requirements R001 to R009 and the evidence ledger below are the starting point of the next iteration. The revision itself follows the integrated testing round after WC-235's formal deployment (see the revision gate). The principles the revision applies:
+| # | Principle |
+|---|---|
+| P1 | Profiling is an independent professional skill. Engagement wrappers supply authority, entitlement and commercial boundaries, not professional intelligence |
+| P2 | Reuse existing implementations where they are correct; do not preserve defects or introduce parallel intelligence paths |
+| P3 | Distinguish professional understanding, advice, observation, proposal and consequential execution when setting authority, and make authority activity-specific (understand and advise: valid engagement, admitted capability, entitlement; observe: consent, scope, budget; propose goals and plans: professional recommendation without assumed approval; execute consequential work: goal, Decision Space and execution authority; publish, communicate or spend externally: explicit authorisation). This sets the direction and authorises no new activity now |
+| P4 | Business diagnosis and professional recommendations precede package-fit recommendations |
+| P5 | Durable customer understanding is preserved, while corrections, freshness checks and necessary clarification are allowed ("never unnecessarily asked again") |
+| P6 | Legitimate trial behaviour, safeguards and entitlement are protected; known intelligence and financial defects are not |
+| P7 | One authoritative pricing, usage and settlement basis; provider cost, institutional cost and customer charge are distinguished and not assumed equal; exposure is distinguished from consumption; unresolved obligations are recovered by original execution and reservation identity, without duplicate settlement or unsupported release |
+| P8 | Effective configuration and expertise binding: the value, source, precedence and loaded version in force, with conflicting or invalid configuration detected; and the actual reasoning uses the right admitted expertise, skill version, customer context and model configuration |
+| P9 | Superseded or competing implementations are retired once their replacements are qualified |
+
+## Revision gate (nothing below is final until it passes)
+| Step | When |
+|---|---|
+| Correct the business objective, set the principles, preserve the findings and the outstanding requirements | Now (this text) |
+| Formal WC-235 deployment, then the integrated native AI UX customer and architectural testing round | After the Founder's release |
+| Reconcile every outstanding WC-235 requirement, including the deferred WhatsApp wording comparison (F5) | With that round |
+| Decide the specific DMA skill corrections, the welcome and induction corrections, platform integration, financial and configuration priorities, and which implementations retire | After the round, from demonstrated deficiencies |
+| Separate mandatory correctness and safety requirements from customer-value improvements and deferred architectural opportunities; finalise scope and acceptance evidence | Then return the revised scope, root causes, corrections, dependencies and observable customer outcomes for Founder review |
+| Authorise implementation | Founder only. No automatic expansion into a general platform transformation |
+A diagnostic rule for the round: if DMA already has adequate profiling expertise but the wrong skill is activated, correct the activation, not the skill; if the right skill is activated and the advice is still superficial, the correction belongs in DMA's professional expertise and methodology.
 
 ## Founder decisions recorded (31 December 2026)
 | Decision | Value |
@@ -48,7 +73,7 @@ Found while correcting the composer reservation incident. They are architectural
 |---|---|---|---|
 | G1 | "I hired a professional and it started working with me straight away, whether or not my goal was ready." | A hired professional without a verified goal gets guidance ("What happens next") and a named refusal, not a conversation. Every employed reply needs the verified goal, and the profiling skill is bound to the trial envelope | WC236-R001, R003, **R010** |
 | G2 | "The professional knows me the same way whether I started with a trial or hired directly." | Trial and direct hire run different paths; facts told in a trial are not carried once into a hire; six coupling points tie profiling to the trial | WC236-R001, R005 |
-| G3 | "The professional is expert in my field and gets better at it." | The broader DMA expertise and skill competency upgrade is not part of WC-235 | **WC236-R011** (scope decision below) |
+| G3 | "The professional is expert in my field and gets better at it." | The broader DMA expertise and skill competency upgrade is not part of WC-235; whether the fix is activation or expertise is decided by the testing round | **WC236-R011, R012, R013** (candidates; scope set after the testing round) |
 | G4 | "What I was charged is exact, and a held amount is never lost." | A kept or uncertain hold has no automatic recovery, two pricing calculations exist, and a missing rate inflates a charge; the ₹21.60 incident stays open | WC236-R007, R008, R009 (B1 to B4) |
 
 ## Requirements
@@ -63,17 +88,35 @@ Found while correcting the composer reservation incident. They are architectural
 | WC236-R007 | Every uncertain or kept trial wallet hold carries an identifiable reconciliation obligation and is recovered or resolved by a mechanism; reports distinguish exposure (held) from consumption (settled) (B1, B3) |
 | WC236-R008 | One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime; a missing price configuration fails visibly and never silently raises a customer charge (B2, B3) |
 | WC236-R009 | The effective runtime configuration of a switch or setting is distinguishable from superseded static configuration, so an operator can tell which value is in force (B4) |
-| WC236-R010 | A direct hire is greeted by a professional induction and advisory conversation at once, irrespective of goal readiness: the professional introduces itself, reads what it can observe, asks only what it cannot see, and leads the customer to the verified goal. It is the same DMA skill as the trial's profiling, inside the hire's advice-only authority (G1) |
-| WC236-R011 | The DMA professional's expertise and skill competency are raised as one measured upgrade of the existing skill (not a second intelligence path): a competency baseline and target per skill, measured on the synthetic customers, with the result shown to the Founder (G3). **Scope needs the Founder's direction before any design**, because WC-235 excluded general platform enhancements |
+| WC236-R010 | **CANDIDATE.** Professional welcome and induction: on any engagement (trial, direct hire, trial-to-hire), irrespective of goal readiness, DMA introduces itself, sets a professional agenda and begins understanding the customer's business, inside the engagement's authority (G1) |
+| WC236-R011 | **CANDIDATE.** Genuine AI-native professional intelligence: advice is contextual, skill-driven and useful, with no disguised templated response. Includes the deferred WC-235 R011 F5 WhatsApp wording comparison as a separately traceable item |
+| WC236-R012 | **CANDIDATE.** Professional business diagnosis: DMA identifies meaningful marketing problems and opportunities, explains its reasoning, recommends priorities and reasonable outcomes, and only then states whether the current package suffices (P4; refines R004) |
+| WC236-R013 | **CANDIDATE.** Effective expertise and skill binding: the actual reasoning uses the correct admitted expertise, skill version, customer context and model configuration, and the binding in force is observable (P8). The diagnostic rule decides whether the fix is activation or expertise |
+| WC236-R014 | **CANDIDATE.** Consolidation: shared profiling and induction replace obsolete or competing paths once the replacement is qualified, with no parallel intelligence path left behind (P2, P9) |
 
-## Proposed sequencing (for the Founder's approval; nothing starts until authorised)
-Grouped by component so that each group is built once and qualified once in one Docker run, then proved live on Demo through the customer UI.
+## Disposition of R001 to R009 after the Founder's assessment (1 January 2027)
+The ledger text is retained unchanged as the starting point; the revision applies these dispositions after the testing round.
+| Requirement | Disposition | Direction of the revision |
+|---|---|---|
+| R001 | Revise | One DMA professional intelligence implementation for welcome, profiling, diagnosis, advice and planning, not the trial planner reused as it is (P1, P2) |
+| R002 | Retain, strengthen financial integrity | The setup-grant boundary stays; its spend depends on R007 and R008 being correct first |
+| R003 | Revise design | Activity-specific authority (P3); no further specialised intelligence path; no weakening of any existing control |
+| R004 | Expand outcome | Professional diagnosis first, then package fit (P4); see R012 |
+| R005 | Strengthen | Durable understanding with evidence, corrections, freshness and fresh authorisation where required; "never unnecessarily asked again" (P5) |
+| R006 | Revise | Protect legitimate trial behaviour, safeguards and entitlement; do not freeze known defects, because R001, R007 and R008 change shared intelligence and billing (P6) |
+| R007 | Retain, broaden | Cover the affected trial and hire setup-grant reservations; recover by the original execution and reservation identities; no duplicate settlement or unsupported release |
+| R008 | Retain, correct ownership and dependency | One authoritative rate and usage basis; provider cost, institutional cost and customer charge distinguished, not assumed equal |
+| R009 | Strengthen | Effective value, source, precedence and loaded version, and detection of conflicting or invalid configuration, not display only |
+The dependency order in the ledger is corrected accordingly: R002 depends on R007 and R008, not the reverse.
+
+## Provisional sequencing (to be re-cut after the testing round; nothing starts until authorised)
+Grouped by component so that each group would be built once and qualified once in one Docker run, then proved live on Demo through the customer UI.
 | Group | Requirements | Component | Depends on | Exit evidence |
 |---|---|---|---|---|
 | A. Financial foundation | R007, R008, R009 | Billing Engine, AI Runtime, Professional Runtime, Founder switch view | None. Goes first because R002's setup-grant spend relies on one pricing basis | Cross-service pricing parity test; missing-rate refusal; an unknown hold is marked, reported and resolved; effective switch source shown |
-| B. One profiling path | R001, R003, R005, R006 | Business Platform resolver, Professional Runtime dispatch, planner keys | A | Trial regression unchanged; a hire runs the same jigsaw, score and proposal; facts carried once |
-| C. Hire induction | R010, R002, R004 | Web native workspace, Business Platform, DMA skill | B | A direct hire is greeted and advised at once with no goal; spend bounded by the setup grant; package-fit suggestion after the score |
-| D. DMA competency | R011 | DMA skill and evaluation | Founder scope decision; B | Baseline and target per skill, measured; no second intelligence path |
+| B. One professional path | R001, R003, R005, R006 | Business Platform resolver, Professional Runtime dispatch, planner keys | A | Trial safeguards unchanged; every engagement runs the same professional implementation; understanding carried and refreshed |
+| C. Induction and diagnosis | R010, R012, R002, R004 | Web native workspace, Business Platform, DMA skill | B | A direct hire is greeted and advised at once with no goal; diagnosis before package fit; spend bounded by the setup grant |
+| D. Intelligence, binding and consolidation | R011, R013, R014 | DMA skill, Professional Runtime, retirement of superseded paths | B; the testing round's findings | Advice is contextual; the right expertise and skill version are bound; superseded paths retired after qualification |
 
 ## Design questions to settle at the start of implementation
 Where to hold the envelope name so that the mandate digest stays stable; whether the closed engagement set grows or a profile field carries the envelope; how the setup grant is shown to the customer; which constitutional action names the hire profiling uses. For the induction (R010): what a hire with no verified goal may be told and asked inside advice-only authority, and how the same conversation later hands over to the verified goal without asking again. For the financial foundation (R007 to R009): which service owns the price of a call, and how a held amount is resolved without a second ledger. For competency (R011): the Founder's scope and the measure. Each is answered in the design section before code.

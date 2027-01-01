@@ -1,7 +1,7 @@
 schema: waooaw.requirement-evidence-ledger/v1
 work_contract: WC-236
 contract_path: work-contracts/WC-236-one-profiling-journey-for-trial-and-hire.md
-contract_digest: a7ec81006096e3088fe170a9dfb2406a30f225b39b709dd3dfed9420f0b12c0e
+contract_digest: c5c9442f16056894406aa6fedf5f78ccc0273fce84d6407885b2808bc29ec108
 implementation_scope: true
 result: PLANNED
 
@@ -25,7 +25,7 @@ requirements:
     source: Founder decision 31 December 2026 (setup grant as allowance)
     observable_outcome: Hire profiling is bounded by the per-hire setup grant and refuses to spend beyond it; the trial path is unchanged
     test_path_or_plan: Billing Engine and Professional Runtime tests, spend reconciliation on a live Demo hire
-    dependencies: WC236-R001
+    dependencies: WC236-R001, WC236-R007, WC236-R008
   - <<: *defaults
     requirement_id: WC236-R003
     source: WC-235 R004 scoping; AI-Native rules 6 and 10
@@ -58,7 +58,7 @@ requirements:
     source: WC-235 incident record, finding B2 and B3 (Founder-accepted 1 January 2027)
     observable_outcome: One authoritative pricing and settlement basis for a call's cost across AI Runtime, the Business Platform and the Professional Runtime, and a missing price configuration fails visibly and never silently raises a customer charge
     test_path_or_plan: Cross-service pricing tests on the same token counts, a missing-rate refusal test, and a live Demo call reconciled to the provider measure
-    dependencies: WC236-R002
+    dependencies: WC236-R007
   - <<: *defaults
     requirement_id: WC236-R009
     source: WC-235 incident record, finding B4 (Founder-accepted 1 January 2027)
@@ -66,13 +66,31 @@ requirements:
     test_path_or_plan: Founder switch view tests showing effective value and source, and a live Demo read
   - <<: *defaults
     requirement_id: WC236-R010
-    source: Founder feedback 1 January 2027 (gap G1); WC-235 R004; WC-232 R004
-    observable_outcome: A direct hire is greeted by a professional induction and advisory conversation at once, irrespective of goal readiness, using the same DMA profiling skill inside the hire's advice-only authority, and is led to the verified goal
-    test_path_or_plan: Business Platform, Professional Runtime and web tests plus a live Demo direct hire through the customer UI only
+    source: Founder assessment 1 January 2027 (gap G1); WC-235 R004; WC-232 R004. CANDIDATE
+    observable_outcome: On any engagement, irrespective of goal readiness, DMA introduces itself, sets a professional agenda and begins understanding the customer's business inside the engagement's authority
+    test_path_or_plan: To be set after the integrated testing round; a live Demo journey through the customer UI only
     dependencies: WC236-R001
   - <<: *defaults
     requirement_id: WC236-R011
-    source: Founder feedback 1 January 2027 (gap G3)
-    observable_outcome: The DMA professional's expertise and skill competency are raised as one measured upgrade of the existing skill, with a baseline and target per skill measured on the synthetic customers and shown to the Founder, and no second intelligence path
-    test_path_or_plan: To be designed after the Founder sets the scope; an evaluation on the synthetic customers and a live Demo journey
+    source: Founder assessment 1 January 2027; WC-235 R011 F5 (deferred WhatsApp wording comparison). CANDIDATE
+    observable_outcome: Advice is contextual and skill-driven with no disguised templated response, and the deferred WhatsApp wording comparison is recorded and reconciled as its own traceable item
+    test_path_or_plan: To be set after the integrated testing round; customer-UI and WhatsApp wording comparison evidence
+    dependencies: WC236-R001
+  - <<: *defaults
+    requirement_id: WC236-R012
+    source: Founder assessment 1 January 2027 (principle P4). CANDIDATE
+    observable_outcome: DMA identifies meaningful marketing problems and opportunities, explains its reasoning, recommends priorities and reasonable outcomes, and only then states whether the current package suffices
+    test_path_or_plan: To be set after the integrated testing round; synthetic customer assessment
+    dependencies: WC236-R010
+  - <<: *defaults
+    requirement_id: WC236-R013
+    source: Founder assessment 1 January 2027 (principle P8). CANDIDATE
+    observable_outcome: The actual reasoning uses the correct admitted expertise, skill version, customer context and model configuration, and the binding in force is observable
+    test_path_or_plan: To be set after the integrated testing round; activation-versus-expertise diagnosis
+    dependencies: WC236-R009
+  - <<: *defaults
+    requirement_id: WC236-R014
+    source: Founder assessment 1 January 2027 (principles P2 and P9). CANDIDATE
+    observable_outcome: Shared profiling and induction replace obsolete or competing paths once the replacement is qualified, with no parallel intelligence path left behind
+    test_path_or_plan: To be set after the integrated testing round; retirement evidence after the replacement passes
     dependencies: WC236-R001
