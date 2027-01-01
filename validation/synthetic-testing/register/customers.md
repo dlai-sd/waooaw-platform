@@ -71,3 +71,14 @@ The Dot has scheduled its own unattended authentication experiment for customer-
 | Date (UTC) | Customer | From | To | Run | Authority |
 |---|---|---|---|---|---|
 | 31 Dec 2026 08:29 UTC | customer-C (`persistent04-a`) | visitor (Keycloak user, never registered) | registered | PIE, existing `registerfull` journey, zero model turns, no payment, no external message | Founder instruction of 31 December 2026 ("identify a dedicated eligible synthetic Customer C"); registration only |
+
+## CQ-1 assignments and authority (1 January 2027; issue #806)
+
+| Ref | Journey | Dossier | State-changing authority |
+|---|---|---|---|
+| customer-A | J1 DMA trial, then J3 conversion | salon-new | Recorded by the Founder (A4): start the trial once, then hire in test mode |
+| customer-B | J4 continuing relationship | dental-established | Recorded (A4); **J4 blocked** until the employed turns are bounded |
+| customer-C | J2 direct hire | restaurant-local | Recorded (A4): hire in test mode once; **J2 blocked** until purchase readiness is on and the pinned layers are published |
+| customer-D | J5 irreversible stop | a distinct dossier chosen at creation | Recorded (A4). **Does not exist yet**; it is created with the existing tooling when J5 is otherwise ready, and its credential is stored by the Founder in a new 1Password item. It is used for the irreversible stop and for nothing else |
+
+No credential is recorded here. Sign-in is attended; the approved 1Password item names for A, B and C are stated by the Founder in issue #806. WhatsApp is out of scope for every CQ-1 journey.

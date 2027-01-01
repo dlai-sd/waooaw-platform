@@ -55,3 +55,17 @@ classified as **configuration** (a setting or approval the Founder holds) or **p
 ## Expenditure boundary for the qualification exercise
 
 Per call at most 8,192 tokens in and 2,048 out, about ₹0.65. Conservative bound per visible turn: 4 calls × 2 retries × ₹0.65 = about ₹5.20. The exercise is therefore cut to **4 visible turns, about ₹21**, inside the approved ₹30, with a stop after each step. The platform's own trial grant (₹50) is higher than the exercise ceiling, so the exercise stops by turn count, not by grant.
+
+## Effective Demo values read on 1 January 2027 (release `6ab34aff2`; catalog job and app configuration, issue #806 report 2)
+
+| Setting | Effective value | Source |
+|---|---|---|
+| `ai_native_trial_ui`, `trial_planner_enabled`, `trial_spend_enabled`, `trial_model_pass_enabled`, `trial_observation_enabled`, `trial_end_hire_enabled`, `dma_conversation_layer_enabled`, `dma_professional_loop_enabled`, `real_work_publish_guard_enabled` | true | Founder override (the static environment of Professional Runtime still says false for the model pass and spend: superseded) |
+| `trial_daily_ceiling_enabled` | false | Founder override (31 Dec 10:41); it gates new trial starts only |
+| DMA 1.0.0 approval | APPROVED, digest `sha256:d3787ed27e0a...` | approval table |
+| Payment confirmation | SIMULATED | Billing environment |
+| Synthetic protection | on; 211 labelled tenants, 4 active registrations, 0 active sandbox recipients (all external delivery suppressed) | environment and registry |
+| WhatsApp | dispatch enabled under a Founder capability window until 8 Jan (200 messages, Rs 500, bound recipients); **not used by CQ-1** | Business Platform environment |
+| Purchase readiness, wallet reconciliation, model-policy enforcement, converted-trial purge, turn-order grace | not enabled (defaults: off, off, observe, off, 120 s) | no setting, no override |
+
+**Open decision:** purchase readiness and reconciliation have no Demo setting. Adding one means extending the closed `feature_settings` contract (`feature-settings.tf`, `scripts/goal006_deployment_inputs.py`, `validation/engineering-validation.yaml`, `demo.json`), which is the protected boundary. Recommended: register purchase readiness as a Founder switch (Business Platform code only), and treat reconciliation as a feature setting under a boundary exception.

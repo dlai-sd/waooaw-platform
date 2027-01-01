@@ -72,3 +72,23 @@ Purpose: replace the assumptions above with measured figures before substantive 
 | Run | Date (UTC) | Instruction | Customer | Turns reported by the Dot | Ceiling | Platform usage figure (turns or INR) | Difference | Cumulative turns | Cumulative cost (INR) | Note |
 |---|---|---|---|---|---|---|---|---|---|---|
 | (none yet) | | | | | | | | 0 | 0 | |
+
+## CQ-1 authority and opening position (Founder, 1 January 2027; issue #806)
+
+| Item | Value |
+|---|---|
+| Campaign | CQ-1, journeys J1 to J5, authorised as one coordinated campaign (A6, A7) |
+| Hard ceiling | **Rs 100 incremental, retests included**; a ceiling, not a target |
+| Programme ceiling and re-approval | Rs 300 and Rs 240 |
+| QX-1 closure | Rs 32.75 actual against Rs 30 (the Dot's figure; the engineering ledger showed about Rs 27.9; provider cost Founder-held and unconfirmed). Conservative cumulative used: **Rs 32.75** |
+| Remaining programme balance | **Rs 267.25**; maximum cumulative after CQ-1 Rs 132.75, below the re-approval line |
+| Turns | 115 journey turns and 10 retest turns at most; stop a turn above Rs 1.50 |
+| Peak reserved exposure | 540 paise per call, one reserve at a time |
+| Enforceable platform bounds | Trial grant per customer and setup grant per hire, through Billing reservations, `TRIAL_SPEND_CAP_ENABLED` true. Grant values are read on the Founder Pricing screen. Worst case with seeded grants Rs 140 across four customers, so the ceiling is enforced **per cleared journey and by a running tally between journeys**, not platform-wide. Customer B's employed allowance counts output units, not spend: J4 is blocked until that is bounded |
+| Evidence returned per run | PIE queries the Professional Runtime `trial.turn.planner` lines (steps, model calls, state calls, latency, peak reserved and settled paise) for the run window from Log Analytics, and records the platform and provider figures the Founder reads |
+
+### CQ-1 ledger (append-only)
+
+| Run | Date (UTC) | Journey | Customer | Turns | Platform figure (INR) | Cumulative CQ-1 (INR) | Cumulative programme (INR) | Note |
+|---|---|---|---|---|---|---|---|---|
+| opening | 1 Jan 2027 | none | none | 0 | 0 | 0 | 32.75 | zero campaign turns, zero spend at the opening of CQ-1 |
