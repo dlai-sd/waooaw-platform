@@ -146,6 +146,17 @@ public sealed class WhatsAppOutboxWorker(
         {
             throw;
         }
+        catch (ConversationStoppedException) when (!lease.ReconciliationRequired)
+        {
+            // Every fence check in the adapter runs before the provider call: a stop seen there means nothing was sent, so the row is suppressed, not uncertain.
+            var observedAt = timeProvider.GetUtcNow();
+            observation = new WhatsAppDispatchObservation(
+                "NOT_SENT",
+                Sha256($"stopped-provider-reference:{lease.OutboxId:D}"),
+                Sha256($"stopped-dispatch:{lease.OutboxId:D}:{lease.AttemptNumber}:{observedAt:O}"),
+                observedAt
+            );
+        }
         catch (WhatsAppCapabilityUnavailableException)
         {
             var observedAt = timeProvider.GetUtcNow();

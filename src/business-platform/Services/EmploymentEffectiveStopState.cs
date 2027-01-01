@@ -47,6 +47,27 @@ public static class EmploymentEffectiveStopState
             )
             .AnyAsync(cancellationToken);
 
+    // Takes the relationship's dispatch lock (the lock a stop takes) for the caller's open transaction, so a dispatch decision and a stop are serialised:
+    // either the stop commits first and the decision sees it, or the decision commits first and the stop finds the dispatch already begun.
+    public static async Task LockDispatchAsync(
+        DatabaseFacade database,
+        Guid tenantId,
+        Guid relationshipId,
+        CancellationToken cancellationToken
+    )
+    {
+        await database.ExecuteSqlInterpolatedAsync(
+            $"SELECT set_config('app.current_tenant_id', {tenantId.ToString("D")}, true), set_config('waooaw.lock_relationship', {relationshipId.ToString("D")}, true)",
+            cancellationToken
+        );
+        // On a database that predates the dispatch lock function there is nothing to take; the fence read that follows is unchanged.
+        await database.ExecuteSqlRawAsync(
+            "DO $lock$ BEGIN IF to_regprocedure('ai_runtime.lock_employment_dispatch(uuid,text)') IS NOT NULL THEN "
+                + "PERFORM ai_runtime.lock_employment_dispatch(current_setting('app.current_tenant_id')::uuid, current_setting('waooaw.lock_relationship')); END IF; END $lock$",
+            cancellationToken
+        );
+    }
+
     // A latch row is a historical record once a later RELEASED version exists; it stays current on a store without the record.
     public static async Task<bool> LatchIsCurrentAsync(
         DatabaseFacade database,

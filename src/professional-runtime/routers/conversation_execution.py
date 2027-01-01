@@ -642,15 +642,21 @@ async def _dispatch_trial_induction(
     turn lease (BP planner state, held by this execution). A turn that cannot get the lease in time is retried, never run beside the other one."""
     relationship_id = str(body.operational_mandate.relationship_id)
     hook = planner_hook if ai_native_trial_ui else None
+    induction = body.induction_context
+    sequence = induction.message_sequence if induction is not None else None
+    previous = induction.previous_message_sequence if induction is not None else None
     async with _TURNS.turn(relationship_id) as queued:
         leased = "UNLEASED"
         if hook is not None and hasattr(hook, "begin_turn"):
             try:
-                leased = await run_in_threadpool(hook.begin_turn, relationship_id, body.operational_mandate, str(execution_id))
+                leased = await run_in_threadpool(
+                    hook.begin_turn, relationship_id, body.operational_mandate, str(execution_id), sequence, previous
+                )
             except Exception:
                 logger.warning("The turn lease step failed: the turn runs without it", exc_info=True)
             if leased == "BUSY":
-                raise RuntimeError("TURN_ORDERING_BUSY: an earlier turn of this relationship has not finished")
+                raise RuntimeError("TURN_ORDERING_BUSY: an earlier message of this relationship has not finished")
+        finished = False
         try:
             await _run_profiling_turn(
                 client,
@@ -665,10 +671,12 @@ async def _dispatch_trial_induction(
                 engagement,
                 queued or leased == "WAITED",
             )
+            finished = True
         finally:
             if hook is not None and leased in ("GRANTED", "WAITED"):
                 try:
-                    await run_in_threadpool(hook.end_turn, relationship_id, str(execution_id))
+                    # A finished turn is DONE and lets the next message start; a failed one keeps its place for its own retry.
+                    await run_in_threadpool(hook.end_turn, relationship_id, str(execution_id), finished)
                 except Exception:
                     logger.warning("The turn lease was not released", exc_info=True)
 

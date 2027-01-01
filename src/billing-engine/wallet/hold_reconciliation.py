@@ -10,6 +10,7 @@ reservation; time never releases it. Off unless WALLET_HOLD_RECONCILIATION_ENABL
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
@@ -21,6 +22,24 @@ from wallet.entity_models import WalletError
 from wallet.ledger import WalletLedger
 
 REASON_EXPIRED_UNRESOLVED = "EXPIRED_UNRESOLVED"
+USAGE = "USAGE"
+NON_DISPATCH = "NON_DISPATCH"
+# Derived from the code's own timings; see validation/evidence/wc236/diag-batch2-settlement-failure.md "Reconciliation grace".
+DEFAULT_GRACE_MINUTES = 10
+
+
+@dataclass(frozen=True)
+class OutcomeEvidence:
+    """Evidence of the execution outcome, keyed by the original reservation: provider or usage evidence (USAGE) settles; proof the call never reached the
+    provider (NON_DISPATCH) releases. The clock is neither."""
+
+    kind: str
+    evidence_id: UUID
+    reference: str
+
+    def require(self, kind: str) -> None:
+        if self.kind != kind or self.evidence_id.int == 0 or not self.reference.strip():
+            raise WalletError("WALLET_OUTCOME_EVIDENCE_REQUIRED", f"{kind} evidence is required")
 
 
 def hold_reconciliation_enabled(settings: object | None = None) -> bool:
@@ -32,8 +51,14 @@ def hold_reconciliation_enabled(settings: object | None = None) -> bool:
 
 
 def _grace(settings: object | None) -> timedelta:
-    value = getattr(settings, "WALLET_HOLD_RECONCILIATION_GRACE_MINUTES", 15) if settings is not None else 15
-    return timedelta(minutes=value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 15)
+    value = (
+        getattr(settings, "WALLET_HOLD_RECONCILIATION_GRACE_MINUTES", DEFAULT_GRACE_MINUTES)
+        if settings is not None
+        else DEFAULT_GRACE_MINUTES
+    )
+    return timedelta(
+        minutes=value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else DEFAULT_GRACE_MINUTES
+    )
 
 
 class WalletHoldReconciler:
@@ -109,26 +134,34 @@ class WalletHoldReconciler:
             )
             return int(created.rowcount) == 1
 
-    async def settle(self, tenant_id: UUID, reservation_id: UUID, actual_paise: int, evidence_id: UUID) -> str:
-        """Resolve by the original reservation identity with the recovered actual cost; idempotent on replay."""
+    async def settle(self, tenant_id: UUID, reservation_id: UUID, actual_paise: int, evidence: OutcomeEvidence) -> str:
+        """Resolve by the original reservation identity with the recovered actual cost, on USAGE evidence of the execution outcome; idempotent on replay."""
+        evidence.require(USAGE)
         async with self._sessions() as session, session.begin():
-            receipt = await WalletLedger(session, now=self._now).settle(tenant_id, reservation_id, actual_paise, evidence_id)
-            await self._close(session, reservation_id, receipt.state)
+            receipt = await WalletLedger(session, now=self._now).settle(
+                tenant_id, reservation_id, actual_paise, evidence.evidence_id
+            )
+            await self._close(session, reservation_id, receipt.state, evidence)
             return receipt.state
 
-    async def release(self, tenant_id: UUID, reservation_id: UUID, non_dispatch_evidence_id: UUID) -> str:
-        """Return the hold only on evidence that the call was never dispatched."""
+    async def release(self, tenant_id: UUID, reservation_id: UUID, evidence: OutcomeEvidence) -> str:
+        """Return the hold only on NON_DISPATCH evidence (proof the call never reached the provider); elapsed time is never that evidence."""
+        evidence.require(NON_DISPATCH)
         async with self._sessions() as session, session.begin():
-            receipt = await WalletLedger(session, now=self._now).release(tenant_id, reservation_id, non_dispatch_evidence_id)
-            await self._close(session, reservation_id, receipt.state)
+            receipt = await WalletLedger(session, now=self._now).release(tenant_id, reservation_id, evidence.evidence_id)
+            await self._close(session, reservation_id, receipt.state, evidence)
             return receipt.state
 
     async def close_resolved(self) -> int:
+        """Mirror a resolution made through the wallet's own settle or release routes into the obligation, with the evidence id that resolution carried."""
         async with self._sessions() as session, session.begin():
             closed = await session.execute(
                 text(
                     """UPDATE business.wallet_reconciliation_obligations o
-                       SET resolved_at = r.resolved_at, resolution = r.state
+                       SET resolved_at = r.resolved_at, resolution = r.state,
+                           evidence_id = (SELECT e.evidence_id FROM business.wallet_entries e
+                                          WHERE e.tenant_id = r.tenant_id AND e.reservation_id = r.reservation_id
+                                            AND e.entry_kind IN ('SETTLE', 'RELEASE') ORDER BY e.occurred_at LIMIT 1)
                        FROM business.wallet_reservations r
                        WHERE o.resolved_at IS NULL AND r.reservation_id = o.reservation_id AND r.tenant_id = o.tenant_id
                          AND r.state IN ('SETTLED', 'RELEASED')"""
@@ -173,11 +206,18 @@ class WalletHoldReconciler:
         }
 
     @staticmethod
-    async def _close(session: AsyncSession, reservation_id: UUID, state: str) -> None:
+    async def _close(session: AsyncSession, reservation_id: UUID, state: str, evidence: OutcomeEvidence) -> None:
         await session.execute(
             text(
-                """UPDATE business.wallet_reconciliation_obligations SET resolved_at = now(), resolution = :state
+                """UPDATE business.wallet_reconciliation_obligations
+                   SET resolved_at = now(), resolution = :state, evidence_kind = :kind, evidence_id = :evidence, evidence_reference = :reference
                    WHERE reservation_id = :reservation AND resolved_at IS NULL"""
             ),
-            {"state": state, "reservation": str(reservation_id)},
+            {
+                "state": state,
+                "kind": evidence.kind,
+                "evidence": str(evidence.evidence_id),
+                "reference": evidence.reference[:200],
+                "reservation": str(reservation_id),
+            },
         )

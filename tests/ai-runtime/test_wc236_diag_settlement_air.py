@@ -234,6 +234,17 @@ async def test_r016_after_reconciliation_the_secured_output_is_delivered_without
     assert store.state == "DELIVERED"
 
 
+async def test_r016_an_unreadable_secured_output_table_leaves_the_outcome_unresolved_as_on_an_older_database() -> None:
+    service, store, request, context, key, _owner, seen = await _hosted_unresolved()
+
+    async def unavailable(*_):
+        raise RuntimeError("relation business.conversation_generation_withheld does not exist")
+
+    store.lookup_withheld = unavailable
+    result = await service.execute(request, context, key, recovery=False)
+    assert (result.state, result.text, result.reason) == ("UNRESOLVED", None, "PROVIDER_OUTCOME_UNKNOWN") and len(seen) == 1
+
+
 async def test_r016_revoked_authority_suppresses_the_secured_output_and_records_the_commercial_remedy() -> None:
     service, store, request, context, key, owner, seen = await _hosted_unresolved()
     resolved = owner.resolve.return_value

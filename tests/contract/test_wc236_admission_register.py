@@ -30,7 +30,44 @@ def test_r018_every_discrepancy_d1_to_d7_has_a_status_and_a_decision() -> None:
 def test_r018_customer_visible_decisions_are_reserved_to_the_founder_not_taken() -> None:
     statuses = {name: entry["status"] for name, entry in REGISTER["discrepancies"].items()}
 
-    assert {name for name, status in statuses.items() if status == "FOUNDER_RESERVED"} == {"D1", "D4", "D5", "D6"}
+    assert {name for name, status in statuses.items() if status == "FOUNDER_RESERVED"} == {"D4", "D6"}
+
+
+def test_r018_a_language_claimed_without_qualified_coverage_is_a_disagreement() -> None:
+    strict = copy.deepcopy(REGISTER)
+    strict["discrepancies"]["D5"]["policy"]["claimedPendingQualification"] = []
+
+    problems = check.compare(strict, check.observe(ROOT, strict))
+
+    assert any(problem.startswith("D5.claimedWithoutQualifiedCoverage") for problem in problems)
+
+
+def test_r018_a_qualified_language_needs_a_competency_case_set() -> None:
+    odd = copy.deepcopy(REGISTER)
+    odd["discrepancies"]["D5"]["policy"]["qualifiedLanguages"] = ["fr"]
+
+    assert any(problem.startswith("D5.qualifiedOutsideCompetencySet") for problem in check.compare(odd, check.observe(ROOT, odd)))
+
+
+def test_r018_an_unreviewed_or_unpublished_layer_is_never_in_force() -> None:
+    d4 = check.observe(ROOT, REGISTER)["D4"]
+
+    assert d4["l3Pinned"] == ["digital_marketing_expertise@1"]
+    assert d4["inForceUnpublishedVersions"] == [] and d4["l4DraftsReferencedByAdmission"] == []
+    assert d4["expertiseConsultableStatuses"] == [] and d4["expertiseReviewStatuses"] == ["DRAFT_NOT_REVIEWED"]
+
+
+def test_r018_an_unadmitted_skill_is_declared_but_never_offered() -> None:
+    d1 = check.observe(ROOT, REGISTER)["D1"]
+
+    assert d1["notAdmittedRuleInDiscovery"] is True
+    assert d1["notOfferedCapabilities"] == ["ACCOUNT_HEALTH", "NEARBY_READ", "NEARBY_SET"]
+
+
+def test_r018_the_model_policy_is_provider_neutral_and_its_class_matches_its_content() -> None:
+    d6 = check.observe(ROOT, REGISTER)["D6"]
+
+    assert d6["providerNameCompared"] is False and d6["classMatchesPolicyContent"] is True
 
 
 def test_r018_a_new_skill_declared_but_not_admitted_is_a_disagreement() -> None:

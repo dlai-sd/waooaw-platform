@@ -160,11 +160,11 @@ def _admin(url: str):
     return connection
 
 
-def _app_url(url: str, password: str) -> str:
+def _app_url(url: str, password: str, role: str = "ai_runtime_app") -> str:
     from urllib.parse import urlsplit, urlunsplit
 
     parts = urlsplit(url)
-    return urlunsplit((parts.scheme, f"ai_runtime_app:{password}@{parts.hostname}:{parts.port}", parts.path, "", ""))
+    return urlunsplit((parts.scheme, f"{role}:{password}@{parts.hostname}:{parts.port}", parts.path, "", ""))
 
 
 @pytest.fixture(scope="module")
@@ -188,16 +188,21 @@ def database():
             CREATE SCHEMA ai_runtime AUTHORIZATION air_owner;
             CREATE SCHEMA constitutional AUTHORIZATION ce_owner;
             GRANT USAGE ON SCHEMA constitutional TO constitutional_app;
+            CREATE TABLE business.employment_relationships (
+                tenant_id UUID NOT NULL, relationship_id UUID NOT NULL, PRIMARY KEY (tenant_id, relationship_id));
+            ALTER TABLE business.employment_relationships OWNER TO bp_owner;
             CREATE TABLE business.relationship_emergency_stop_latches (
                 latch_id UUID NOT NULL DEFAULT gen_random_uuid(),
-                tenant_id UUID NOT NULL, relationship_id UUID NOT NULL, PRIMARY KEY (tenant_id, relationship_id));
+                tenant_id UUID NOT NULL, relationship_id UUID NOT NULL,
+                state VARCHAR(32) NOT NULL DEFAULT 'LATCHED', evidence_id UUID,
+                PRIMARY KEY (tenant_id, relationship_id));
             ALTER TABLE business.relationship_emergency_stop_latches OWNER TO bp_owner;
             ALTER TABLE business.relationship_emergency_stop_latches ENABLE ROW LEVEL SECURITY;
             ALTER TABLE business.relationship_emergency_stop_latches FORCE ROW LEVEL SECURITY;
             CREATE POLICY tenant ON business.relationship_emergency_stop_latches
                 USING (tenant_id = nullif(current_setting('app.current_tenant_id', true), '')::uuid)
                 WITH CHECK (tenant_id = nullif(current_setting('app.current_tenant_id', true), '')::uuid);
-            GRANT USAGE ON SCHEMA business TO business_app;
+            GRANT USAGE ON SCHEMA business TO business_app, constitutional_app, ai_runtime_app;
             """
         )
         cursor.execute((ROOT / "infrastructure/postgres/init/85-wc134-employment-dispatch-stop-fence.sql").read_text())
@@ -208,26 +213,54 @@ def database():
         )
         ddl = (ROOT / "infrastructure/postgres/init/95-wc134-governed-conversation-generation.sql").read_text()
         cursor.execute(ddl[: ddl.index("CREATE TABLE IF NOT EXISTS business.conversation_inference_bindings")] + "\nCOMMIT;")
-    yield SimpleNamespace(admin_url=url, app_url=_app_url(url, password))
+    _PASSWORD["value"] = password
+    yield SimpleNamespace(admin_url=url, app_url=_app_url(url, password), password=password)
 
 
-def _latch(admin_url: str, tenant: str, relationship: UUID) -> None:
-    """A stop through Business Platform's own insert path: the insert trigger writes the dispatch-stop row under the shared advisory lock."""
+def _latch(admin_url: str, tenant: str, relationship: UUID) -> str:
+    """A stop through Business Platform's own insert path: the insert trigger writes the dispatch-stop row and the STOPPED version under the shared
+    advisory lock. The relationship exists for the tenant first. Returns the latch id."""
     with _admin(admin_url) as connection, connection.cursor() as cursor:
         cursor.execute("BEGIN")
         cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant,))
         cursor.execute(
-            "INSERT INTO business.relationship_emergency_stop_latches (tenant_id, relationship_id) VALUES (%s, %s)",
+            "INSERT INTO business.employment_relationships (tenant_id, relationship_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
             (tenant, str(relationship)),
         )
+        cursor.execute(
+            "INSERT INTO business.relationship_emergency_stop_latches (tenant_id, relationship_id) VALUES (%s, %s) RETURNING latch_id",
+            (tenant, str(relationship)),
+        )
+        latch_id = str(cursor.fetchone()[0])
         cursor.execute("COMMIT")
+        return latch_id
 
 
-def _record(admin_url: str, tenant: str, relationship: UUID, state: str, authority: str, origin: str | None = None):
-    """The append-only effective-state record, written through its one function (as Business Platform and the Constitutional Engine do)."""
+def _latch_state(admin_url: str, tenant: str, relationship: UUID, state: str, evidence: str | None) -> None:
+    """Confirms (EVIDENCE_CONFIRMED with the stop's evidence id) or re-arms (LATCHED, no evidence) the latch, as the stop service does."""
     with _admin(admin_url) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "UPDATE business.relationship_emergency_stop_latches SET state = %s, evidence_id = %s::uuid WHERE tenant_id = %s AND relationship_id = %s",
+            (state, evidence, tenant, str(relationship)),
+        )
+
+
+def _record(
+    admin_url: str,
+    tenant: str,
+    relationship: UUID,
+    state: str,
+    authority: str,
+    origin: str | None = None,
+    *,
+    setting: str | None = None,
+    login: str | None = None,
+):
+    """The append-only effective-state record, written through its one function. `login` connects as a real application role (its password is in the
+    fixture); `setting` is the tenant setting the session carries (the one row-level security reads), by default the tenant argument."""
+    with _connect(admin_url, login) as connection, connection.cursor() as cursor:
         cursor.execute("BEGIN")
-        cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (tenant,))
+        cursor.execute("SELECT set_config('app.current_tenant_id', %s, true)", (setting or tenant,))
         cursor.execute(
             "SELECT business.record_employment_stop_state(%s::uuid, %s, %s, %s, %s)",
             (tenant, str(relationship), state, authority, origin),
@@ -235,6 +268,17 @@ def _record(admin_url: str, tenant: str, relationship: UUID, state: str, authori
         version = cursor.fetchone()[0]
         cursor.execute("COMMIT")
         return version
+
+
+def _connect(admin_url: str, login: str | None):
+    if login is None:
+        return _admin(admin_url)
+    connection = psycopg2.connect(_app_url(admin_url, _PASSWORD["value"], login))
+    connection.autocommit = True
+    return connection
+
+
+_PASSWORD: dict[str, str] = {}
 
 
 def _row(admin_url: str, tenant: str, relationship: UUID):
@@ -347,25 +391,35 @@ async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_s
     already used, or one with no stop to release, is refused; the record cannot be updated or deleted."""
     request, context, key, _owner, _permit = scenario()
     tenant, relationship = context.tenant_id, request.relationship_ref
-    _latch(database.admin_url, tenant, relationship)
+    latch = _latch(database.admin_url, tenant, relationship)  # version 1: STOPPED, authority = the latch
+    stop_1, stop_2, stop_3 = str(uuid4()), str(uuid4()), str(uuid4())
+    _latch_state(database.admin_url, tenant, relationship, "EVIDENCE_CONFIRMED", stop_1)
     pool = await asyncpg.create_pool(database.app_url, min_size=1, max_size=2)
     try:
         store = ConversationGenerationStore(pool)
         with pytest.raises(EmploymentDispatchStoppedError):
             await store.claim(tenant, relationship, key, request)
-        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-1", "stop-evidence-1") == 2
+        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-1", stop_1) == 2
+        assert (
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-1", stop_1) == 2
+        )  # an exact replay is idempotent
         fresh, _prior = await store.claim(tenant, relationship, key, request)
         assert fresh  # dispatch is restored; the halted work is not re-authorised (nothing is replayed by the release)
-        assert _record(database.admin_url, tenant, relationship, "STOPPED", "stop-evidence-2") == 3
+        # A second emergency re-arms the latch (pending, no evidence) and appends STOPPED under the latch's authority.
+        _latch_state(database.admin_url, tenant, relationship, "LATCHED", None)
+        assert _record(database.admin_url, tenant, relationship, "STOPPED", f"{latch}:rearm:{uuid4().hex}") == 3
         with pytest.raises(EmploymentDispatchStoppedError):
             await store.begin_dispatch(tenant, relationship, key, request)
-        with pytest.raises(psycopg2.Error):
-            _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-2", "stop-evidence-1")  # already used
-        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-evidence-3", "stop-evidence-2") == 4
-        with pytest.raises(psycopg2.Error):
-            _record(
-                database.admin_url, tenant, relationship, "RELEASED", "release-evidence-4", "stop-evidence-3"
-            )  # nothing to release: stale
+        with pytest.raises(psycopg2.Error):  # the stop is still pending: no current stop evidence exists to release it
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-2", stop_1)
+        _latch_state(database.admin_url, tenant, relationship, "EVIDENCE_CONFIRMED", stop_2)
+        with pytest.raises(psycopg2.Error):  # the first stop's evidence is stale and was already used
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-3", stop_1)
+        with pytest.raises(psycopg2.Error):  # evidence that is not this relationship's stop evidence at all
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-4", stop_3)
+        assert _record(database.admin_url, tenant, relationship, "RELEASED", "release-5", stop_2) == 4
+        with pytest.raises(psycopg2.Error):  # nothing is stopped now: a further release is stale
+            _record(database.admin_url, tenant, relationship, "RELEASED", "release-6", stop_3)
         with _admin(database.admin_url) as connection, connection.cursor() as cursor:
             cursor.execute("SELECT count(*) FROM constitutional.employment_dispatch_stops")
             assert cursor.fetchone()[0] >= 1  # the fence row is never removed (other tests of this database leave their own rows)
@@ -373,3 +427,69 @@ async def test_r019_release_restores_dispatch_a_repeated_stop_fences_again_and_s
                 cursor.execute("DELETE FROM business.employment_effective_stop_states")
     finally:
         await pool.close()
+
+
+def test_r019_application_roles_cannot_record_or_release_for_another_tenant_an_unstopped_relationship_or_foreign_authority(
+    database,
+):
+    """R019 (B). With REAL application logins: the record function binds the mutation to the tenant setting, to the relationship of that tenant, and to
+    the current stop (its latch and evidence), not to a string the caller supplies. ai_runtime_app cannot call it at all; no login can call the core
+    append function or write the table directly."""
+    tenant_a, tenant_b = str(uuid4()), str(uuid4())
+    relationship_a, relationship_b, idle = uuid4(), uuid4(), uuid4()
+    latch_a = _latch(database.admin_url, tenant_a, relationship_a)
+    _latch(database.admin_url, tenant_b, relationship_b)
+    evidence_a = str(uuid4())
+    _latch_state(database.admin_url, tenant_a, relationship_a, "EVIDENCE_CONFIRMED", evidence_a)
+    with (
+        _admin(database.admin_url) as connection,
+        connection.cursor() as cursor,
+    ):  # a relationship of tenant A that was never stopped
+        cursor.execute("INSERT INTO business.employment_relationships VALUES (%s, %s)", (tenant_a, str(idle)))
+
+    def refused(login: str, *args, **kwargs):
+        with pytest.raises(psycopg2.Error) as caught:
+            _record(database.admin_url, *args, login=login, **kwargs)
+        return caught.value.pgcode
+
+    for login in ("business_app", "constitutional_app"):
+        # another tenant: the session setting carries B while the call names A (and the converse): refused, nothing is written for A
+        assert refused(login, tenant_a, relationship_a, "RELEASED", "r", evidence_a, setting=tenant_b) == "42501"
+        assert refused(login, tenant_b, relationship_a, "RELEASED", "r", evidence_a) == "42501"  # A's relationship is not B's
+        # a relationship with no stop (or no latch): release refused; stop refused for the application login
+        assert refused(login, tenant_a, idle, "RELEASED", "r", evidence_a) == "55000"
+        # a stale, foreign or replayed authority for the real current stop
+        assert refused(login, tenant_a, relationship_a, "RELEASED", "r", str(uuid4())) == "55000"
+        assert refused(login, tenant_a, relationship_a, "RELEASED", "r", latch_a) == "55000"  # the latch id is not stop evidence
+    assert refused("business_app", tenant_a, idle, "STOPPED", "made-up") == "42501"
+    assert refused("business_app", tenant_a, relationship_a, "STOPPED", "made-up") == "42501"
+    assert refused("business_app", tenant_a, relationship_a, "STOPPED", str(uuid4())) == "42501"
+    # the Constitutional Engine login may stop a relationship of the tenant without a BP latch; for a contract that is no relationship of the tenant it
+    # writes nothing (returns 0) rather than failing the stop
+    assert _record(database.admin_url, tenant_a, uuid4(), "STOPPED", "e", login="constitutional_app") == 0
+    assert refused("ai_runtime_app", tenant_a, relationship_a, "STOPPED", latch_a) == "42501"  # no EXECUTE on the function
+    with _admin(database.admin_url) as connection, connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT count(*) FROM business.employment_effective_stop_states WHERE tenant_id = %s AND relationship_ref = %s",
+            (tenant_a, str(relationship_a)),
+        )
+        assert cursor.fetchone()[0] == 1  # only the latch insert's STOPPED: no refused call left a row
+    # The core function and the table are closed to every application login.
+    for login in ("business_app", "constitutional_app", "ai_runtime_app"):
+        with _connect(database.admin_url, login) as connection, connection.cursor() as cursor:
+            with pytest.raises(psycopg2.Error) as caught:
+                cursor.execute(
+                    "SELECT business.append_employment_stop_state(%s::uuid, %s, 'RELEASED', 'x', 'y')",
+                    (tenant_a, str(relationship_a)),
+                )
+            assert caught.value.pgcode == "42501"
+            connection.rollback()
+            with pytest.raises(psycopg2.Error) as caught:
+                cursor.execute(
+                    "INSERT INTO business.employment_effective_stop_states (tenant_id, relationship_ref, state_version, effective_state, authority_ref) "
+                    "VALUES (%s, %s, 99, 'RELEASED', 'x')",
+                    (tenant_a, str(relationship_a)),
+                )
+            assert caught.value.pgcode == "42501"
+    # The genuine release, by the application login with the current stop's evidence, succeeds exactly once.
+    assert _record(database.admin_url, tenant_a, relationship_a, "RELEASED", "r-ok", evidence_a, login="business_app") == 2

@@ -333,3 +333,87 @@ async def test_wc236_r020_a_restarted_turn_retakes_its_own_lease_and_repeats_no_
     run = run_id_for(h.RELATIONSHIP, "ADAPTER_TURN", str(first.execution_id))
     assert len([turn for turn in rig.bp.turns if turn[0] == run]) == 1
     assert h.RELATIONSHIP not in rig.bp.leases
+
+
+# ---------------------------------------------------------------- R020: message order, durable across workers, restarts and retries
+def _workers():
+    """Two workers (two lease clients) of one relationship over the same Business Platform state."""
+    from trial_planner_runtime import BpTurnLease
+
+    rig = h.Rig(lease=True)
+    return (
+        rig,
+        BpTurnLease(rig.bp, wait_seconds=0.0, poll_seconds=0.0),
+        BpTurnLease(rig.bp, wait_seconds=0.0, poll_seconds=0.0, grace_seconds=120),
+    )
+
+
+def test_wc236_r020_messages_run_in_acceptance_order_across_two_workers_even_if_the_later_one_is_picked_up_first() -> None:
+    rig, worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert (
+        worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"
+    )  # the later message arrived first: it waits for message 4
+    assert worker_a.acquire(rel, "exec-1", sequence=4, previous=None) == "GRANTED"
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"  # 4 is running
+    worker_a.release(rel, "exec-1")  # 4 finished: DONE
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "GRANTED"
+    assert rig.bp.order[rel][4][0] == "DONE" and rig.bp.order[rel][6][0] == "RUN"
+
+
+def test_wc236_r020_a_restarted_holder_resumes_its_own_place_and_the_later_message_still_waits() -> None:
+    from trial_planner_runtime import BpTurnLease
+
+    rig, worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+    restarted = BpTurnLease(
+        rig.bp, wait_seconds=0.0, poll_seconds=0.0
+    )  # the worker restarted: a fresh client, the same execution
+    assert restarted.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"
+
+
+def test_wc236_r020_a_retry_after_a_lost_response_repeats_nothing_and_never_overtakes_the_next_message() -> None:
+    rig, worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+    worker_a.release(rel, "exec-1")  # the turn finished but its response was lost
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "GRANTED"  # the next message starts
+    assert (
+        worker_a.acquire(rel, "exec-1", sequence=4) == "BUSY"
+    )  # the retry waits for the running message: it does not overtake it
+    worker_b.release(rel, "exec-2")
+    assert (
+        worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+    )  # and then finds its place DONE: the replay is idempotent (TURN_GET)
+    assert rig.bp.order[rel][4][0] == "DONE"
+
+
+def test_wc236_r020_a_failed_turn_keeps_its_place_for_its_own_retry() -> None:
+    _rig, worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+    worker_a.release(rel, "exec-1", terminal=False)  # the turn raised: not finished
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"
+    assert worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"
+
+
+def test_wc236_r020_an_earlier_turn_whose_lease_expired_is_recorded_abandoned_and_the_next_message_goes_on() -> None:
+    rig, worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert worker_a.acquire(rel, "exec-1", sequence=4) == "GRANTED"  # and the worker dies
+    rig.bp.lease_expired = True
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "GRANTED"
+    assert rig.bp.order[rel][4][0] == "ABANDONED"
+
+
+def test_wc236_r020_an_earlier_message_that_never_arrives_is_waited_for_only_for_the_grace() -> None:
+    rig, _worker_a, worker_b = _workers()
+    rel = h.RELATIONSHIP
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"
+    rig.bp.now = 119.0
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "BUSY"
+    rig.bp.now = 121.0  # past the grace since message 6 first waited
+    assert worker_b.acquire(rel, "exec-2", sequence=6, previous=4) == "GRANTED"
+    assert rig.bp.order[rel][4][0] == "ABANDONED"

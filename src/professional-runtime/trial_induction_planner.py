@@ -176,7 +176,14 @@ class InductionPlannerHook:
             )
         return HookGate(False, planner_context=context)
 
-    def begin_turn(self, relationship_id: str, mandate: Any | None, execution_ref: str) -> str:
+    def begin_turn(
+        self,
+        relationship_id: str,
+        mandate: Any | None,
+        execution_ref: str,
+        sequence: int | None = None,
+        previous: int | None = None,
+    ) -> str:
         """WC236-R020: take the relationship's durable turn lease for this execution. GRANTED or WAITED (another execution's turn ended first: the caller
         starts from what it stored), BUSY when it did not end in time (the turn is retried, never run beside it), or UNLEASED when no lease is wired or
         the route could not be read (recorded as a degraded state stage; the in-process order still holds)."""
@@ -187,17 +194,17 @@ class InductionPlannerHook:
         if self._scope is not None and mandate is not None:
             self._scope.bind(mandate, execution_ref)
         try:
-            return str(self._lease.acquire(relationship_id, execution_ref))
+            return str(self._lease.acquire(relationship_id, execution_ref, sequence, previous))
         except Exception as error:
             logger.warning("The turn lease could not be taken: the turn runs without it", exc_info=True)
             self.degradations.note(relationship_id, "state", error)
             return "UNLEASED"
 
-    def end_turn(self, relationship_id: str, execution_ref: str) -> None:
+    def end_turn(self, relationship_id: str, execution_ref: str, terminal: bool = True) -> None:
         if self._lease is None:
             return
         try:
-            self._lease.release(relationship_id, execution_ref)
+            self._lease.release(relationship_id, execution_ref, terminal)
         except Exception:
             # The lease expires on its own; a release that fails never touches the turn that already answered.
             logger.warning("The turn lease was not released", exc_info=True)

@@ -447,10 +447,13 @@ class BpTurnLease:
         lifetime_seconds: int = 120,
         wait_seconds: float = 25.0,
         poll_seconds: float = 0.5,
+        grace_seconds: int = 120,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._client, self._lifetime, self._wait, self._poll = client, lifetime_seconds, wait_seconds, poll_seconds
+        # Founder-reserved threshold (safe default): how long a message waits for an earlier one that shows no sign of life before that one is recorded as abandoned.
+        self._grace = grace_seconds
         self._sleep, self._clock = sleep, clock
 
     @staticmethod
@@ -458,11 +461,18 @@ class BpTurnLease:
         # The state route's key pattern starts with a letter.
         return "x:" + str(execution_ref).lower()
 
-    def acquire(self, relationship_id: str, execution_ref: str) -> str:
-        """GRANTED at once, WAITED after another execution's turn ended, BUSY when it did not end in time. A route that cannot be read raises."""
+    def acquire(self, relationship_id: str, execution_ref: str, sequence: int | None = None, previous: int | None = None) -> str:
+        """GRANTED at once, WAITED after an earlier message's turn (or another execution's) ended, BUSY when it did not end in time. The order key is the
+        message's acceptance sequence and the one accepted before it, so a later message never starts before an earlier one is DONE or ABANDONED, whichever
+        worker picked it up first. A route that cannot be read raises."""
         holder, started, waited = self.holder_for(execution_ref), self._clock(), False
+        fields: dict[str, Any] = {"holder": holder, "leaseSeconds": self._lifetime, "graceSeconds": self._grace}
+        if sequence is not None:
+            fields["sequence"] = int(sequence)
+        if previous is not None:
+            fields["previousSequence"] = int(previous)
         while True:
-            answer = self._client.state("TURN_LEASE", relationship_id, holder=holder, leaseSeconds=self._lifetime)
+            answer = self._client.state("TURN_LEASE", relationship_id, **fields)
             if answer.get("granted") is True:
                 return self.WAITED if waited else self.GRANTED
             if self._clock() - started >= self._wait:
@@ -470,8 +480,12 @@ class BpTurnLease:
             waited = True
             self._sleep(self._poll)
 
-    def release(self, relationship_id: str, execution_ref: str) -> None:
-        self._client.state("TURN_LEASE", relationship_id, holder=self.holder_for(execution_ref), release=True)
+    def release(self, relationship_id: str, execution_ref: str, terminal: bool = True) -> None:
+        """Gives the turn up. A finished turn (terminal) is recorded DONE and lets the next message start; a failed one keeps its place for its own retry."""
+        fields: dict[str, Any] = {"holder": self.holder_for(execution_ref), "release": True}
+        if not terminal:
+            fields["terminal"] = False
+        self._client.state("TURN_LEASE", relationship_id, **fields)
 
 
 class BpLedgerRead:
@@ -1063,17 +1077,19 @@ class GatedPlannerHook:
         reader = getattr(self._hook, "stored_piece_states", None)
         return reader(relationship_id) if reader is not None and relationship_id in self._active else {}
 
-    def begin_turn(self, relationship_id: str, mandate: Any, execution_ref: str) -> str:
-        """WC236-R020: the durable turn lease, taken before anything of this turn runs. "UNLEASED" when the planner is off or no lease route is wired."""
+    def begin_turn(
+        self, relationship_id: str, mandate: Any, execution_ref: str, sequence: int | None = None, previous: int | None = None
+    ) -> str:
+        """WC236-R020: the durable turn, taken in message order before anything of this turn runs. "UNLEASED" when the planner is off or no lease route is wired."""
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
             return "UNLEASED"
         begin = getattr(self._hook, "begin_turn", None)
-        return begin(relationship_id, mandate, execution_ref) if begin is not None else "UNLEASED"
+        return begin(relationship_id, mandate, execution_ref, sequence, previous) if begin is not None else "UNLEASED"
 
-    def end_turn(self, relationship_id: str, execution_ref: str) -> None:
+    def end_turn(self, relationship_id: str, execution_ref: str, terminal: bool = True) -> None:
         end = getattr(self._hook, "end_turn", None)
         if end is not None:
-            end(relationship_id, execution_ref)
+            end(relationship_id, execution_ref, terminal)
 
     def before_turn(self, relationship_id: str, owner_text: str | None, language: str = "en-IN", **turn: Any) -> HookGate:
         if not switch_is_on(self._switches, "trial_planner_enabled", self._environ):
@@ -1324,7 +1340,7 @@ def build_trial_planner_hook(
         scope=scope,
         ledger=BpLedgerRead(client, skills),
         events=events,
-        lease=BpTurnLease(client),
+        lease=BpTurnLease(client, grace_seconds=_turn_order_grace(environ)),
     )
     gated = GatedPlannerHook(
         hook,
@@ -1834,6 +1850,16 @@ DEFAULT_READER_LAYER = "skill_trial_reader@2"
 # How long the owner's reply waits for the model; after it the agent's rules read the words and the late call settles on its own.
 DEFAULT_READER_TIMEOUT_SECONDS = 8.0
 _READER_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="trial-reader")
+
+
+def _turn_order_grace(environ: Mapping[str, str]) -> int:
+    """TURN_ORDER_GRACE_SECONDS (Founder-reserved threshold; safe default 120, kept between 10 and 900): how long a message waits for an earlier one that shows no
+    sign of life before that one is recorded as abandoned."""
+    try:
+        seconds = int(float(environ.get("TURN_ORDER_GRACE_SECONDS") or 120))
+    except (TypeError, ValueError):
+        seconds = 120
+    return min(max(seconds, 10), 900)
 
 
 def reader_timeout(environ: Mapping[str, str]) -> float:

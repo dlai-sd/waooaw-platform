@@ -106,3 +106,125 @@ public sealed class Wc236TurnLeaseTests
         Assert.Throws<TrialPlannerException>(() => TrialPlannerParser.Parse(bad));
     }
 }
+
+/// <summary>The durable message order (WC236-R020): acceptance sequence, the message accepted before, the lease, and the grace.</summary>
+public sealed class Wc236TurnOrderTests
+{
+    private static readonly DateTimeOffset T0 = new(2027, 1, 1, 9, 0, 0, TimeSpan.Zero);
+    private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan Grace = TimeSpan.FromSeconds(120);
+
+    private static TurnGate Take(
+        TurnOrderState state,
+        string holder,
+        long? sequence,
+        long? previous,
+        double seconds = 0
+    ) => state.Acquire(holder, sequence, previous, T0.AddSeconds(seconds), Lifetime, Grace);
+
+    [Fact]
+    public void ALaterMessagePickedUpFirstWaitsForTheEarlierOneWhicheverWorkerTookItAndStartsWhenItIsDone()
+    {
+        var state = new TurnOrderState();
+
+        Assert.Equal(TurnGate.BusyEarlier, Take(state, "x:two", 6, 4));
+        Assert.Equal(TurnGate.Granted, Take(state, "x:one", 4, null));
+        Assert.Equal(TurnGate.BusyHolder, Take(state, "x:two", 6, 4));
+        state.Release("x:one", terminal: true);
+        Assert.Equal(TurnGate.Granted, Take(state, "x:two", 6, 4));
+        Assert.Equal("DONE", state.Entries.Single(entry => entry.Seq == 4).State);
+    }
+
+    [Fact]
+    public void ARestartedHolderAndARetryAfterALostResponseResumeTheirOwnPlaceWithoutOvertaking()
+    {
+        var state = new TurnOrderState();
+        Assert.Equal(TurnGate.Granted, Take(state, "x:one", 4, null));
+        Assert.Equal(TurnGate.Granted, Take(state, "x:one", 4, null)); // the same execution again
+        state.Release("x:one", terminal: true);
+        Assert.Equal(TurnGate.Granted, Take(state, "x:two", 6, 4));
+
+        Assert.Equal(TurnGate.BusyHolder, Take(state, "x:one", 4, null)); // the retry waits for the running message
+        state.Release("x:two", terminal: true);
+        Assert.Equal(TurnGate.Granted, Take(state, "x:one", 4, null)); // and then finds its place DONE: a replay
+    }
+
+    [Fact]
+    public void AFailedTurnKeepsItsPlaceAndTheNextMessageWaitsForItsRetry()
+    {
+        var state = new TurnOrderState();
+        Take(state, "x:one", 4, null);
+        state.Release("x:one", terminal: false);
+
+        Assert.Equal(TurnGate.BusyEarlier, Take(state, "x:two", 6, 4));
+        Assert.Equal(TurnGate.Granted, Take(state, "x:one", 4, null));
+    }
+
+    [Fact]
+    public void AnEarlierTurnWhoseLeaseExpiredIsRecordedAbandonedAndTheNextMessageGoesOn()
+    {
+        var state = new TurnOrderState();
+        Take(state, "x:one", 4, null);
+
+        Assert.Equal(TurnGate.BusyHolder, Take(state, "x:two", 6, 4, seconds: 30));
+        Assert.Equal(TurnGate.Granted, Take(state, "x:two", 6, 4, seconds: 61));
+        Assert.Equal("ABANDONED", state.Entries.Single(entry => entry.Seq == 4).State);
+    }
+
+    [Fact]
+    public void AnEarlierMessageThatNeverArrivesIsWaitedForOnlyForTheGrace()
+    {
+        var state = new TurnOrderState();
+
+        Assert.Equal(TurnGate.BusyEarlier, Take(state, "x:two", 6, 4));
+        Assert.Equal(TurnGate.BusyEarlier, Take(state, "x:two", 6, 4, seconds: 119));
+        Assert.Equal(TurnGate.Granted, Take(state, "x:two", 6, 4, seconds: 121));
+        Assert.Equal("ABANDONED", state.Entries.Single(entry => entry.Seq == 4).State);
+    }
+
+    [Fact]
+    public async Task TheStateRoundTripsThroughItsOwnJsonAndStaysSmall()
+    {
+        var state = new TurnOrderState();
+        for (long seq = 1; seq <= 40; seq++)
+        {
+            Take(state, $"x:{seq}", seq, seq - 1 == 0 ? null : seq - 1, seconds: 200 * seq);
+            state.Release($"x:{seq}", terminal: true);
+        }
+
+        var text = state.ToJson();
+        var again = TurnOrderState.Parse(text);
+
+        Assert.True(text.Length < 3000);
+        Assert.Equal(TurnOrderState.MaximumEntries, again.Entries.Count);
+        Assert.Null(again.Lease);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task TheInMemoryStoreOrdersTwoWorkersByTheSameRules()
+    {
+        var store = new InMemoryTrialPlannerStore { Clock = new FixedClock(T0) };
+        var tenant = Guid.NewGuid();
+        var relationship = Guid.NewGuid();
+
+        Assert.Equal(
+            TurnGate.BusyEarlier,
+            await store.AcquireLeaseAsync(tenant, relationship, "x:two", Lifetime, 6, 4, Grace, default)
+        );
+        Assert.Equal(
+            TurnGate.Granted,
+            await store.AcquireLeaseAsync(tenant, relationship, "x:one", Lifetime, 4, null, Grace, default)
+        );
+        await store.ReleaseLeaseAsync(tenant, relationship, "x:one", true, default);
+        Assert.Equal(
+            TurnGate.Granted,
+            await store.AcquireLeaseAsync(tenant, relationship, "x:two", Lifetime, 6, 4, Grace, default)
+        );
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+}

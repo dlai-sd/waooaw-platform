@@ -108,7 +108,7 @@ public sealed class PostgresTrialHireLinkStore(string connectionString) : ITrial
     ) =>
         (
             await ReadAsync(
-                "WHERE tenant_id = @t AND trial_id = @trial",
+                "WHERE tenant_id = @t AND trial_id = @trial AND NOT claim_quarantined",
                 command =>
                 {
                     TrialPg.Add(command, "t", tenantId);

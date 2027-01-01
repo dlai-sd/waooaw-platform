@@ -30,5 +30,25 @@ Defects the campaign found and this change repaired: goal status predicate and v
 | R006 | Trial suites unchanged except tests that encoded defective behaviour; regression proof is the campaign above; the live trial journey is a separate gate |
 | R014 | Not retired. Four superseded paths are registered as PENDING_QUALIFICATION in `tests/fixtures/wc236-retirement-register.json`; they are removed only after the live qualification of their replacement |
 
+## Independent review corrections (1 January 2027, same single PR)
+
+Readiness kinds are kept apart: implementation readiness (code and targeted local tests, below), merge readiness (CI and Founder confirmation), release readiness (Demo qualification through the customer UI) and WC-236 completion (all 22 requirements evidenced). All 22 stay PLANNED.
+
+| Review item | Disposition |
+|---|---|
+| 1 R020 ordering | Durable per-relationship order key (message acceptance sequence and the previous message's sequence) held with the lease in the existing planner state row; a message starts only after the earlier one is DONE or ABANDONED; restart, retry and replay resume their own place; no migration. Grace `TURN_ORDER_GRACE_SECONDS` default 120 is Founder-tunable |
+| 2 WhatsApp stop boundary | Dispatch begin takes the relationship dispatch lock with the stop read; a stop before the send is NOT_SENT and the row is suppressed; already-dispatched rows are reported DISPATCHED_BEFORE_STOP and are never resent because of the stop; uncertain sends are reconciled from provider status under the original outbox id. The external-provider boundary is documented in `diag-batch1-stop-release.md` |
+| 3 Migrations | Conversion uniqueness is always enforced for new rows and historical duplicates go to queryable quarantine ledgers; no historical carry-over is marked complete; stop-state mutation is verified against the exact current stop evidence and tenant with real application roles; wallet migration ownership fixed for the update job. Prerequisites, order, compatibility and rollback are in the status notes of `diag-batch1`, `diag-batch2` and `diag-batch3` |
+| 4 Protected boundary | Record refreshed for the five migrations only; Founder confirmation pending |
+| 5 Converted trials | Trial authority and entitlement close at conversion; customer-owned understanding is retained; no purge (`PurgeConvertedTrial` stays off) |
+| 6 Purchase readiness | Mandatory safeguard; off only until qualified on Demo; the Demo procedure is in `diag-batch3-trial-to-hire.md`; Founder decision below |
+| 7 Reconciliation grace | Computed from the system timings at about 10 minutes (default set, reconciliation still off); expiry only moves a hold to UNKNOWN with an obligation, and settle or release now require outcome evidence keyed by the original reservation |
+| 8 D1, D4, D5, D6 | D1 decided by governed admission (only admitted skills are offered); D5 decided (primary-subtag vocabulary, a language is claimed only with a qualified reviewer, none yet); D6 provider-neutral capability class recorded and checked, enforcement stays observe until a binding is verified; D4 check added, publication stays a Founder decision |
+| 9 PR #803 | Already MERGED at `3c1e5dae`; nothing to close. #804 contains its head |
+
+Targeted local evidence for these corrections: Business Platform 1868 of 1868 and Constitutional Engine 415 of 415 (.NET, real Postgres); Professional Runtime 3019, AI Runtime 626 and DMA 1751 passed; the Postgres-backed billing (5), professional-runtime (29) and AI Runtime (20) tests passed against throwaway databases built from the init chain; mypy strict clean for changed code; the init-chain lint reports the same pre-existing findings as `main` and none in the WC-236 files after the trigger fix.
+
+Genuine Founder decisions that remain: publishing L3 v2 and v3 or the L4 drafts; enforcing the model policy per environment; admitting the two declared skills or claiming `mr`; whether purchase readiness defaults to enforced the moment the feature ships (recommended) or stays off until Demo qualification; the reconciliation grace value and enabling reconciliation; the turn-order grace; the protected-boundary confirmation; deployment order (migrations, then Billing, then Business Platform, Constitutional Engine, AI Runtime and Professional Runtime).
+
 ## Gates that remain open (none is simulated here)
 Live Demo journeys through the customer UI (trial, direct hire, trial to hire, stop and release), deployment through `deploy.yaml` with the new init files applied before Constitutional Engine and Business Platform, real WhatsApp behaviour, real-model competency, latency and provider cost, and the Founder decisions listed above.

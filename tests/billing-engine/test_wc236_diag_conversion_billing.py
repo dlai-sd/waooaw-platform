@@ -190,7 +190,19 @@ def test_r005_the_conversion_takes_the_trial_row_lock_so_two_payments_cannot_cla
     init = (ROOT / "infrastructure" / "postgres" / "init" / "99zzzzzzzz-wc236-11-billing-hire-start-one-per-trial.sql").read_text(
         encoding="utf-8"
     )
-    assert "uq_hire_starts_one_per_trial" in init and "ON business.hire_starts (trial_id) WHERE trial_id IS NOT NULL" in init
+    assert "uq_hire_starts_one_per_trial" in init
+    assert "ON business.hire_starts (trial_id) WHERE trial_id IS NOT NULL AND NOT trial_claim_quarantined" in init
+    bp_init = (ROOT / "infrastructure" / "postgres" / "init" / "99zzzzzzzz-wc236-10-trial-conversion-identity.sql").read_text(
+        encoding="utf-8"
+    )
+    # Historical duplicates are quarantined with a reconciliation record and stay queryable; the index is always created; nothing is skipped with a notice.
+    for text_ in (init, bp_init):
+        assert (
+            "RAISE NOTICE" not in text_ and "quarantine" in text_ and "reconciliation_id" in text_ and "_quarantine_open" in text_
+        )
+    assert "ON business.trial_hire_links (tenant_id, trial_id) WHERE NOT claim_quarantined" in bp_init
+    # No historical link is marked carried without evidence: the carry-over stays pending until the sweep carries it.
+    assert "SET carry_completed_at" not in bp_init
 
 
 async def test_r005_with_the_end_hire_switch_off_payment_converts_only_the_professionals_own_trial(

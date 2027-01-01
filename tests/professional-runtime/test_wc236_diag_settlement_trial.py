@@ -651,9 +651,41 @@ async def test_r007_an_expired_hold_becomes_unknown_with_an_obligation_and_is_re
         0,
         [str(reservation_id)],
     )
-    evidence = uuid4()
+    # time alone, however long, neither settles nor releases: the hold stays UNKNOWN and the obligation stays open
+    much_later = later + timedelta(days=30)
+    forever = BE.hold_reconciliation.WalletHoldReconciler(
+        rig.factory,
+        SimpleNamespace(WALLET_HOLD_RECONCILIATION_ENABLED=True, WALLET_HOLD_RECONCILIATION_GRACE_MINUTES=1),
+        lambda: much_later,
+    )
+    assert await forever.run() == 0 and await forever.run() == 0
+    assert await rig.holds() == [("UNKNOWN", 540, None)]
+    assert (await on.exposure_report(rig.tenant, account))["openObligations"] == [str(reservation_id)]
+    # evidence of the wrong kind, a nil id or an empty reference is refused before any ledger write
+    Evidence = BE.hold_reconciliation.OutcomeEvidence
+    for refused in (
+        lambda: on.settle(rig.tenant, reservation_id, 9, Evidence("NON_DISPATCH", uuid4(), "x")),
+        lambda: on.release(rig.tenant, reservation_id, Evidence("USAGE", uuid4(), "x")),
+        lambda: on.settle(rig.tenant, reservation_id, 9, Evidence("USAGE", UUID(int=0), "x")),
+        lambda: on.release(rig.tenant, reservation_id, Evidence("NON_DISPATCH", uuid4(), " ")),
+    ):
+        with pytest.raises(BE.entity_models.WalletError) as error:
+            await refused()
+        assert error.value.code == "WALLET_OUTCOME_EVIDENCE_REQUIRED"
+    assert await rig.holds() == [("UNKNOWN", 540, None)]
+    evidence = Evidence("USAGE", uuid4(), "provider-usage:turn-r007")
     assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"
     assert await on.settle(rig.tenant, reservation_id, 9, evidence) == "SETTLED"
+    async with rig.factory() as session:
+        recorded = (
+            await session.execute(
+                text(
+                    "SELECT resolution, evidence_kind, evidence_id::text FROM business.wallet_reconciliation_obligations WHERE reservation_id = :r"
+                ),
+                {"r": str(reservation_id)},
+            )
+        ).one()
+    assert tuple(recorded) == ("SETTLED", "USAGE", str(evidence.evidence_id))
     report = await on.exposure_report(rig.tenant, account)
     assert (report["exposurePaise"], report["consumedSettledPaise"], report["openObligations"]) == (0, 9, [])
     assert await rig.available() == 20000 - 9

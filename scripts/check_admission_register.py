@@ -72,6 +72,10 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         "admittedNotInCatalogue": sorted(set(admitted) - set(catalogue)),
         "declaredNotInCatalogue": sorted(set(declared) - set(catalogue)),
         "catalogueSize": len(catalogue),
+        "notOfferedCapabilities": sorted(
+            capability["capabilityId"] for capability in planner["capabilities"] if capability.get("skillId") not in admitted
+        ),
+        "notAdmittedRuleInDiscovery": "NOT_ADMITTED" in _text(src["discovery"]) and "admitted" in _text(src["discovery"]),
     }
 
     tail = register["sources"]["admission"].removeprefix("src/")
@@ -124,6 +128,30 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         )[1],
         "draftMarkerFiles": sorted(path.name for path in layers.glob("*.md") if "NOT DOMAIN REVIEWED" in _text(path)),
     }
+    markers = set(d4["draftMarkerFiles"])
+    pinned_files = {
+        f"{s['l3Layer']['name']}.l3.md"
+        if int(s["l3Layer"]["version"]) == 1
+        else f"{s['l3Layer']['name']}.l3.v{s['l3Layer']['version']}.md"
+        for s in admission["skillManifest"]
+    }
+    admission_text = _text(src["admission"])
+    expertise = _json(src["skillExpertise"])
+    d4.update(
+        {
+            "inForceUnreviewed": sorted(name for name in pinned_files if name in markers),
+            "inForceUnpublishedVersions": sorted(
+                int(s["l3Layer"]["version"]) for s in admission["skillManifest"] if int(s["l3Layer"]["version"]) not in (1,)
+            ),
+            "l4DraftsReferencedByAdmission": sorted(
+                name.removesuffix(".l4.md")
+                for name in markers
+                if name.endswith(".l4.md") and f'"{name.removesuffix(".l4.md")}' in admission_text
+            ),
+            "expertiseConsultableStatuses": sorted(planner.get("intelligence", {}).get("expertiseStatuses", [])),
+            "expertiseReviewStatuses": sorted({skill["reviewStatus"] for skill in expertise["skills"]}),
+        }
+    )
 
     settings = _text(src["languagesSetting"])
     default = _tf_list(settings, r"dma_languages\s*=\s*optional\(list\(string\),\s*\[([^\]]*)\]")
@@ -136,6 +164,24 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
         "allowedButNotAdmitted": sorted({_primary(value) for value in allowed} - set(admitted_languages)),
         "defaultNotAdmitted": sorted({_primary(value) for value in default} - set(admitted_languages)),
     }
+    policy = register["discrepancies"]["D5"]["policy"]
+    qualified = set(policy["qualifiedLanguages"])
+    pending = set(policy["claimedPendingQualification"])
+    claimed = set(admitted_languages) | {_primary(value) for value in default}
+    vocabulary = re.search(r"^LANGUAGES\s*=\s*\{([^}]*)\}", _text(src["runtimeLanguages"]), re.MULTILINE)
+    required = set(_json(src["competencyCases"])["requiredLanguages"])
+    d5.update(
+        {
+            "runtimeLanguageVocabulary": sorted(re.findall(r'"([a-z]{2})":', vocabulary.group(1))) if vocabulary else [],
+            "competencyRequiredLanguages": sorted(required),
+            "claimed": sorted(claimed),
+            "qualified": sorted(qualified),
+            "claimedWithoutQualifiedCoverage": sorted(claimed - qualified - pending),
+            "claimedPendingQualification": sorted(claimed - qualified),
+            "qualifiedOutsideCompetencySet": sorted(qualified - required),
+            "notClaimed": sorted(({_primary(value) for value in allowed} | required) - claimed),
+        }
+    )
 
     refs = sorted(
         {
@@ -144,20 +190,32 @@ def observe(root: Path = ROOT, register: dict[str, Any] | None = None) -> dict[s
             if "conversationOperation" in skill
         }
     )
-    allowed_providers = {
-        policy["ref"]: sorted(policy["content"]["allowedProviders"])
+    cap_text = _text(src["aiRuntimeModelPolicyCap"])
+    classes = ast.literal_eval(re.search(r"POLICY_CLASSES:\s*Final\s*=\s*(\{.*?\n\})", cap_text, re.DOTALL).group(1))
+    content = {
+        policy["ref"]: {
+            "tiers": sorted(policy["content"]["allowedTiers"]),
+            "regions": sorted(policy["content"]["allowedRegions"]),
+            "maxPromptTokens": policy["content"]["maximumPromptTokens"],
+            "maxOutputTokens": policy["content"]["maximumOutputTokens"],
+        }
         for policy in policies["modelPolicies"]
         if policy["ref"] in refs
     }
-    cap_text = _text(src["aiRuntimeModelPolicyCap"])
-    adapters = {
-        name: sorted(re.findall(r'"([A-Z_]+)"', members))
-        for name, members in re.findall(r'"([A-Z_]+)":\s*frozenset\(\{([^}]*)\}\)', cap_text)
-    }
     d6 = {
         "admittedModelPolicies": refs,
-        "policyAllowedProviders": allowed_providers,
-        "airEnforcedAdapters": adapters,
+        "policyClasses": {
+            name: {"neutralClass": c["neutralClass"], "tiers": list(c["tiers"]), "regions": list(c["regions"])}
+            for name, c in classes.items()
+        },
+        "policyContentClass": content,
+        "classMatchesPolicyContent": all(
+            ref.rsplit("/", 1)[-1] in classes
+            and sorted(classes[ref.rsplit("/", 1)[-1]]["tiers"]) == value["tiers"]
+            and sorted(classes[ref.rsplit("/", 1)[-1]]["regions"]) == value["regions"]
+            for ref, value in content.items()
+        ),
+        "providerNameCompared": ".adapter" in cap_text or "allowedProviders" in cap_text,
         "airEnforcementDefault": "observe" if '== "enforce"' in cap_text else "unknown",
     }
 

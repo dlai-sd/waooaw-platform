@@ -41,17 +41,18 @@ BEGIN
 END
 $$;
 DROP TRIGGER IF EXISTS trg_employment_effective_stop_states_append_only ON business.employment_effective_stop_states;
-CREATE TRIGGER trg_employment_effective_stop_states_append_only
+CREATE OR REPLACE TRIGGER trg_employment_effective_stop_states_append_only
     BEFORE UPDATE OR DELETE ON business.employment_effective_stop_states
     FOR EACH ROW EXECUTE FUNCTION business.reject_effective_stop_state_mutation();
 
 REVOKE ALL ON business.employment_effective_stop_states FROM PUBLIC;
 GRANT SELECT ON business.employment_effective_stop_states TO ai_runtime_app, constitutional_app, business_app;
 
--- Records a new effective state under the relationship's dispatch lock. A stop while the latest state is STOPPED, and a replay of the same release, return
--- the existing version. A release is refused when nothing is stopped after an earlier release (stale authority) or when its originating stop evidence
--- was already released. The caller has already verified the existing release authorisation; this function is only the durable, ordered record.
-CREATE OR REPLACE FUNCTION business.record_employment_stop_state(
+-- The ordered append, under the relationship's dispatch lock. Not granted to any runtime login: it is reached only through record_employment_stop_state (which
+-- verifies the caller's authority) and the latch insert trigger (the stop itself). A stop while the latest state is STOPPED, and a replay of the same release,
+-- return the existing version. A release is refused when nothing is stopped after an earlier release (stale authority) or when its originating stop evidence
+-- was already released.
+CREATE OR REPLACE FUNCTION business.append_employment_stop_state(
     p_tenant UUID, p_relationship TEXT, p_state TEXT, p_authority_ref TEXT, p_origin_ref TEXT DEFAULT NULL)
 RETURNS BIGINT LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
 DECLARE
@@ -99,6 +100,52 @@ BEGIN
     RETURN coalesce(v_version, 0) + 1;
 END
 $$;
+REVOKE ALL ON FUNCTION business.append_employment_stop_state(UUID, TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION business.append_employment_stop_state(UUID, TEXT, TEXT, TEXT, TEXT) TO bp_owner;
+
+-- The one entry for a runtime login. The mutation is checked against the CURRENT stop authority of this tenant and relationship, never against a string the
+-- caller supplies alone:
+--   * the tenant setting must equal the tenant argument (the setting is what row-level security reads), and the relationship must exist for that tenant;
+--   * STOPPED needs that relationship's stop latch (authority = the latch id, or a re-arm of that latch); the Constitutional Engine login, which itself
+--     issues stops (including ones with no Business Platform latch), needs only the relationship to exist for the tenant;
+--   * RELEASED needs the latch to be EVIDENCE_CONFIRMED with evidence id equal to the origin authority: the evidence of the CURRENT stop. An older stop's
+--     evidence, a stop still pending, a relationship with no stop, and a used authority are all refused.
+CREATE OR REPLACE FUNCTION business.record_employment_stop_state(
+    p_tenant UUID, p_relationship TEXT, p_state TEXT, p_authority_ref TEXT, p_origin_ref TEXT DEFAULT NULL)
+RETURNS BIGINT LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+DECLARE
+    v_rel UUID;
+BEGIN
+    IF p_tenant IS DISTINCT FROM nullif(current_setting('app.current_tenant_id', true), '')::uuid THEN
+        RAISE EXCEPTION 'Effective stop state tenant context mismatch' USING ERRCODE = '42501';
+    END IF;
+    v_rel := ai_runtime.employment_dispatch_relationship_key(p_relationship)::uuid;
+    IF NOT EXISTS (SELECT 1 FROM business.employment_relationships r
+                   WHERE r.tenant_id = p_tenant AND r.relationship_id = v_rel) THEN
+        IF p_state = 'STOPPED' AND session_user::text = 'constitutional_app' THEN
+            -- A Constitutional Engine stop of a contract that is not a relationship of this tenant has nothing to version: no row is written for it
+            -- (its fence row stands on its own) and the stop itself is never failed by this record.
+            RETURN 0;
+        END IF;
+        RAISE EXCEPTION 'No such relationship for this tenant' USING ERRCODE = '42501';
+    END IF;
+    IF p_state = 'STOPPED' THEN
+        IF NOT EXISTS (SELECT 1 FROM business.relationship_emergency_stop_latches l
+                       WHERE l.tenant_id = p_tenant AND l.relationship_id = v_rel
+                         AND (l.latch_id::text = p_authority_ref OR p_authority_ref LIKE l.latch_id::text || ':rearm:%'))
+           AND session_user::text IS DISTINCT FROM 'constitutional_app' THEN
+            RAISE EXCEPTION 'No stop authority for this relationship' USING ERRCODE = '42501';
+        END IF;
+    ELSIF p_state = 'RELEASED' THEN
+        IF NOT EXISTS (SELECT 1 FROM business.relationship_emergency_stop_latches l
+                       WHERE l.tenant_id = p_tenant AND l.relationship_id = v_rel
+                         AND l.state = 'EVIDENCE_CONFIRMED' AND l.evidence_id::text = p_origin_ref) THEN
+            RAISE EXCEPTION 'Release authority is not the current stop evidence' USING ERRCODE = '55000';
+        END IF;
+    END IF;
+    RETURN business.append_employment_stop_state(p_tenant, p_relationship, p_state, p_authority_ref, p_origin_ref);
+END
+$$;
 REVOKE ALL ON FUNCTION business.record_employment_stop_state(UUID, TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION business.record_employment_stop_state(UUID, TEXT, TEXT, TEXT, TEXT)
 TO constitutional_app, business_app, bp_owner;
@@ -110,7 +157,7 @@ BEGIN
     PERFORM ai_runtime.lock_employment_dispatch(NEW.tenant_id, NEW.relationship_id::text);
     INSERT INTO constitutional.employment_dispatch_stops (tenant_id, relationship_ref)
     VALUES (NEW.tenant_id, NEW.relationship_id::text) ON CONFLICT DO NOTHING;
-    PERFORM business.record_employment_stop_state(NEW.tenant_id, NEW.relationship_id::text, 'STOPPED', NEW.latch_id::text);
+    PERFORM business.append_employment_stop_state(NEW.tenant_id, NEW.relationship_id::text, 'STOPPED', NEW.latch_id::text);
     RETURN NEW;
 END
 $$;

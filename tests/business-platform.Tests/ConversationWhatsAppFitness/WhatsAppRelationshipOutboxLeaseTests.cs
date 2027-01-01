@@ -34,6 +34,7 @@ public sealed class WhatsAppRelationshipOutboxLeaseTests
             CREATE ROLE business_app LOGIN NOBYPASSRLS PASSWORD '{credential}';
             GRANT USAGE ON SCHEMA business TO business_app;
             GRANT SELECT, UPDATE ON business.conversation_outbox TO business_app;
+            GRANT SELECT ON business.relationship_emergency_stop_latches TO business_app;
             GRANT SELECT, INSERT ON business.conversation_delivery_observations,
                 business.conversation_operational_signals TO business_app;
             ALTER TABLE business.conversation_outbox ENABLE ROW LEVEL SECURITY;

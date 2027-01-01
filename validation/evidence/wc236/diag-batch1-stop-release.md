@@ -7,6 +7,32 @@
 > dispatch releases the AIR reservation and is reported to the caller (`executionOccurred`) so the trial hold is released at zero, a stop after dispatch stays unknown for
 > reconciliation; the trial planner and employed turn read `STOP_STATE` live; the emergency-stop router sets the adapter barrier. CE with no Temporal client still reports in-flight
 > sessions PENDING (truthful) and never blocks the database fence. Residual: the interval from the WhatsApp adapter's last fence check to the provider response.
+>
+> **WhatsApp stop boundary (what a stop can and cannot guarantee).** Closed in our code: the dispatch decision (`BeginDispatchAsync`) reads the effective stop and records
+> DISPATCHING in one transaction under the relationship's dispatch lock (the lock a stop takes), so a stop either commits first (the row is BLOCKED `SUPPRESSED_BY_STOP`, never
+> sent) or finds DISPATCHING already recorded; a stop also suppresses every PENDING row at once; the adapter re-checks before the provider call and a stop seen there is
+> NOT_SENT (suppressed), not UNKNOWN; the result is recorded after a re-read of the effective stop, so an answer arriving after a stop is recorded truthfully and never triggers a
+> retry or resend. Not closable by any code of ours: a message whose provider call had begun before the stop (including the interval from the last check to the provider's
+> response) is already with Meta; it cannot be recalled and may still be delivered after the stop. Such a row is reported apart (`AlreadyDispatching`, `UncertainAtProvider` in the stop
+> outbox report; signal `DISPATCHED_BEFORE_STOP`), stays UNRESOLVED, and is resolved only by `ReconcileAsync` from the provider's own status evidence under its original outbox identity:
+> there is no resend after a stop, and no resend of an uncertain send.
+>
+> **Migration `99zzzzzzzz-wc236-01-effective-stop-state.sql`: prerequisites, compatibility, rollback.**
+> - *Prerequisites:* runs as `bp_owner` (update class) after 36 (latch table), 82 (latch grants), 85 (fence table, `lock_employment_dispatch`, key function, the latch trigger it replaces) and 87
+>   (business_app grants); needs `bp_owner` CREATE on schema `business` (98) and SELECT on `business.employment_relationships` and `business.relationship_emergency_stop_latches`
+>   (ownership/grants per the WC-124 principals; the diag fixtures grant it explicitly), and the runtime logins `business_app`, `constitutional_app`, `ai_runtime_app`. Apply it BEFORE the CE, BP and AIR
+>   deploys that read or write the record. Idempotent.
+> - *Mutation authority:* `record_employment_stop_state` (EXECUTE: `business_app`, `constitutional_app`, `bp_owner`) needs the tenant setting to equal the tenant argument, the relationship to exist for that
+>   tenant, and for STOPPED the relationship's latch (authority = latch id or a re-arm of it; the CE login alone may stop without a latch, and for a contract that is no relationship of the tenant it
+>   writes nothing); for RELEASED the latch must be EVIDENCE_CONFIRMED with evidence id equal to the origin authority (the CURRENT stop's evidence), unused and not stale. The ordered append
+>   (`append_employment_stop_state`) and the table are closed to every login. Residual, shared with every RLS table: the tenant setting is set by the connection, so a fully compromised service
+>   login could assert its own tenant; it cannot act on another tenant's rows without that tenant's latch evidence.
+> - *Compatibility:* new code against an OLD database: the BP/AIR/CE reads of the record fail with "relation does not exist", which refuses the operation (fail closed: the stop read is an error, so
+>   the planner stops and dispatch is refused) except `LatchIsCurrentAsync`, which treats a missing table as "latch current" (stopped stays stopped); the dispatch lock step skips silently when the lock function is
+>   missing. Old CE/BP against the NEW database: they never write versions, so a release leaves old readers unaffected and a stop after a release by an OLD service is not versioned: deploy CE/BP
+>   together after the migration; until then a legacy fence row with no version is a stop, and a relationship released under the new code is read as released only by new readers.
+> - *Rollback:* do not drop the additive table or functions; leave them. To fall back, redeploy the previous service images (they read only the fence row and the latch); a relationship whose latest version is
+>   RELEASED would then read as stopped again (the fence row still exists), which is fail-closed, and can be re-released after re-deploying the new code. No data migration is undone.
 
 Scope: characterisation tests against the UNCHANGED implementation (src/ and infrastructure/ at origin/main b2c9970d3; no product change).
 Each test asserts the actual behaviour and carries its PREDICTION and INVARIANT in a comment. Predictions come from

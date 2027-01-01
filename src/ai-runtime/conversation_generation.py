@@ -808,7 +808,7 @@ class GovernedGenerationService:
                 or binding.region not in binding.residency_regions
             ):
                 raise ValueError("Resolved policy does not admit this agent skill")
-            model_policy_cap.check(operation["modelPolicy"].get("ref", ""), binding.adapter)
+            model_policy_cap.check(operation["modelPolicy"].get("ref", ""), binding.tier, binding.region)
             input_tokens = self.provider.count_prompt(binding, dispatch)
             if input_tokens > 8192:
                 raise ValueError("Bound tokenizer rejects prompt above 8192 tokens")
@@ -962,7 +962,14 @@ class GovernedGenerationService:
         if lookup is None or record is None or result is None or result.reason != "PROVIDER_OUTCOME_UNKNOWN":
             return None
         tenant, relationship = context.tenant_id, request.relationship_ref
-        held, state, remedy = await lookup(tenant, relationship, key, request)
+        try:
+            held, state, remedy = await lookup(tenant, relationship, key, request)
+        except GenerationIdempotencyBindingConflict:
+            raise
+        except Exception:
+            # An older database without the secured-output table behaves as before: nothing was secured.
+            logger.warning("Secured output could not be read; the outcome stays unresolved", exc_info=True)
+            return None
 
         def terminal(outcome_state: str, outcome_remedy: str | None) -> GenerationResult:
             label = "CONTENT_SUPPRESSED" if outcome_state == "SUPPRESSED" else "RESULT_UNRECOVERABLE"

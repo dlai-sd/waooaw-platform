@@ -44,7 +44,11 @@ public sealed record TrialPlannerCall(
     IReadOnlyList<string> Skills,
     string? Holder = null,
     int? LeaseSeconds = null,
-    bool Release = false
+    bool Release = false,
+    long? Sequence = null,
+    long? PreviousSequence = null,
+    int? GraceSeconds = null,
+    bool Terminal = true
 );
 
 /// <summary>Reads a call from the wire. Anything outside the closed shape is refused, and a turn record that carries a text key is never stored.</summary>
@@ -71,6 +75,10 @@ public static partial class TrialPlannerParser
             "holder",
             "leaseSeconds",
             "release",
+            "sequence",
+            "previousSequence",
+            "graceSeconds",
+            "terminal",
         ],
         StringComparer.Ordinal
     );
@@ -162,6 +170,15 @@ public static partial class TrialPlannerParser
             && (holder is null || (!release && leaseSeconds is null))
         )
             throw new TrialPlannerException(RequestInvalid);
+        long? sequence = LongField(body, "sequence");
+        long? previousSequence = LongField(body, "previousSequence");
+        int? graceSeconds = LongField(body, "graceSeconds") is { } grace
+            ? (int)Math.Clamp(grace, 0, 3600)
+            : null;
+        var terminal = !(
+            body.TryGetProperty("terminal", out var rawTerminal)
+            && rawTerminal.ValueKind == JsonValueKind.False
+        );
         Require(op, key, value, record, runId, step, day, skills);
         if (value is { } stored && stored.GetRawText().Length > MaximumValueCharacters)
             throw new TrialPlannerException(RequestInvalid);
@@ -188,9 +205,21 @@ public static partial class TrialPlannerParser
             skills,
             holder,
             leaseSeconds,
-            release
+            release,
+            sequence,
+            previousSequence,
+            graceSeconds,
+            terminal
         );
     }
+
+    private static long? LongField(JsonElement body, string name) =>
+        body.TryGetProperty(name, out var raw)
+        && raw.ValueKind == JsonValueKind.Number
+        && raw.TryGetInt64(out var number)
+        && number >= 0
+            ? number
+            : null;
 
     private static void Require(
         string op,
@@ -358,18 +387,22 @@ public sealed class TrialPlannerService(
                         call.TenantId,
                         call.RelationshipId,
                         call.Holder!,
+                        call.Terminal,
                         ct
                     );
                     return new { released = true };
                 }
-                var granted = await store.AcquireLeaseAsync(
+                var gate = await store.AcquireLeaseAsync(
                     call.TenantId,
                     call.RelationshipId,
                     call.Holder!,
                     TimeSpan.FromSeconds(call.LeaseSeconds!.Value),
+                    call.Sequence,
+                    call.PreviousSequence,
+                    TimeSpan.FromSeconds(call.GraceSeconds ?? 120),
                     ct
                 );
-                return new { granted };
+                return new { granted = gate == TurnGate.Granted, reason = gate.ToString() };
             }
             default:
                 throw new TrialPlannerException(TrialPlannerParser.RequestInvalid);

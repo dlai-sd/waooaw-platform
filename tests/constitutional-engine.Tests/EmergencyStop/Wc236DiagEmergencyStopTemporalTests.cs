@@ -128,7 +128,14 @@ public sealed class Wc236DiagEmergencyStopTemporalTests
     {
         // DESIRED: with no in-flight execution there is nothing to interrupt, so PendingSessions is empty and the stop can complete.
         // A first call pays JIT and EF model-building cost, which the 100 ms budget is not about; a separate service warms the path.
-        await Service(out _, temporal: null).TriggerEmergencyStop(Request(), Context());
+        try
+        {
+            await Service(out _, temporal: null).TriggerEmergencyStop(Request(), Context());
+        }
+        catch (RpcException)
+        {
+            // a cold first call may exceed the latency budget; the warmed call below is the one measured
+        }
         var service = Service(out _, temporal: null);
         var response = await service.TriggerEmergencyStop(Request(), Context());
         response.PendingSessions.Should().BeEmpty();

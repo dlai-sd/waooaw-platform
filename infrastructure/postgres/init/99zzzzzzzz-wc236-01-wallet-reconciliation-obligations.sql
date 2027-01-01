@@ -18,13 +18,20 @@ CREATE TABLE IF NOT EXISTS business.wallet_reconciliation_obligations (
     opened_at TIMESTAMPTZ NOT NULL,
     resolved_at TIMESTAMPTZ,
     resolution TEXT CHECK (resolution IS NULL OR resolution IN ('SETTLED', 'RELEASED')),
+    evidence_kind TEXT CHECK (evidence_kind IS NULL OR evidence_kind IN ('USAGE', 'NON_DISPATCH')),
+    evidence_id UUID,
+    evidence_reference TEXT,
     CHECK ((resolved_at IS NULL) = (resolution IS NULL))
 );
+
+ALTER TABLE business.wallet_reconciliation_obligations ADD COLUMN IF NOT EXISTS evidence_kind TEXT;
+ALTER TABLE business.wallet_reconciliation_obligations ADD COLUMN IF NOT EXISTS evidence_id UUID;
+ALTER TABLE business.wallet_reconciliation_obligations ADD COLUMN IF NOT EXISTS evidence_reference TEXT;
 
 CREATE INDEX IF NOT EXISTS wallet_reconciliation_obligations_open
     ON business.wallet_reconciliation_obligations (tenant_id, account_id) WHERE resolved_at IS NULL;
 
 GRANT SELECT, INSERT ON business.wallet_reconciliation_obligations TO wbe_app;
-GRANT UPDATE (resolved_at, resolution) ON business.wallet_reconciliation_obligations TO wbe_app;
+GRANT UPDATE (resolved_at, resolution, evidence_kind, evidence_id, evidence_reference) ON business.wallet_reconciliation_obligations TO wbe_app;
 
 RESET ROLE;

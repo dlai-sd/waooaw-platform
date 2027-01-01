@@ -192,7 +192,15 @@ public sealed partial class HttpConversationExecutionGateway(
         [property: System.Text.Json.Serialization.JsonIgnore(
             Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
         )]
-            string? BusinessType = null
+            string? BusinessType = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            long? MessageSequence = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(
+            Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+        )]
+            long? PreviousMessageSequence = null
     );
 
     // WC220-R027, R064: a published package as the goal calculator reads it: its code, its name and its counted units only. No price, no cost,
@@ -496,8 +504,15 @@ public sealed partial class HttpConversationExecutionGateway(
             .Select(value => ChatFieldCapture.TextOf(value.ContentJson))
             .ToList();
         var (answeredTurns, kind) = ChatIntent.Progress(texts, position);
+        // WC236-R020: the message's own acceptance sequence travels with the turn, so the runtime runs the messages of a relationship in that order.
+        var acceptedSequence = customerMessages[position].Sequence;
+        long? previousSequence = position > 0 ? customerMessages[position - 1].Sequence : null;
         if (kind == ChatIntentKind.Answer)
-            return new InductionContext(answeredTurns);
+            return new InductionContext(
+                answeredTurns,
+                MessageSequence: acceptedSequence,
+                PreviousMessageSequence: previousSequence
+            );
         var current = customerMessages[position];
         var field =
             kind == ChatIntentKind.Question
@@ -509,7 +524,12 @@ public sealed partial class HttpConversationExecutionGateway(
                         cancellationToken
                     )
                 : null;
-        return new InductionContext(answeredTurns, ChatIntent.NoteFor(kind, field));
+        return new InductionContext(
+            answeredTurns,
+            ChatIntent.NoteFor(kind, field),
+            MessageSequence: acceptedSequence,
+            PreviousMessageSequence: previousSequence
+        );
     }
 
     private sealed record ExecutionReceipt(

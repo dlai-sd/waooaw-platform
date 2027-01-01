@@ -164,7 +164,7 @@ class ConversationGenerationStore:
         async with self.pool.acquire() as connection, connection.transaction():
             await self._lock(connection, tenant, relationship)
             await connection.execute(
-                "INSERT INTO ai_runtime.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, content_json) "
+                "INSERT INTO business.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, content_json) "
                 "SELECT tenant_id, relationship_id, idempotency_key, execution_id, request_digest, $4::jsonb "
                 "FROM ai_runtime.conversation_generations WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3 "
                 "AND execution_id=$5 AND request_digest=$6 ON CONFLICT DO NOTHING",
@@ -183,7 +183,7 @@ class ConversationGenerationStore:
         async with self.pool.acquire() as connection, connection.transaction():
             await self._lock(connection, tenant, relationship)
             row = await connection.fetchrow(
-                "SELECT execution_id, request_digest, content_json, state, remedy FROM ai_runtime.conversation_generation_withheld "
+                "SELECT execution_id, request_digest, content_json, state, remedy FROM business.conversation_generation_withheld "
                 "WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3",
                 tenant,
                 relationship,
@@ -204,13 +204,13 @@ class ConversationGenerationStore:
         async with self.pool.acquire() as connection, connection.transaction():
             await self._lock(connection, tenant, relationship)
             await connection.execute(
-                "INSERT INTO ai_runtime.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, state, remedy) "
+                "INSERT INTO business.conversation_generation_withheld(tenant_id, relationship_id, idempotency_key, execution_id, request_digest, state, remedy) "
                 "SELECT tenant_id, relationship_id, idempotency_key, execution_id, request_digest, $4, $5 "
                 "FROM ai_runtime.conversation_generations WHERE tenant_id=$1::uuid AND relationship_id=$2 AND idempotency_key=$3 "
                 "AND execution_id=$6 AND request_digest=$7 "
                 "ON CONFLICT (tenant_id, relationship_id, idempotency_key) DO UPDATE SET state=EXCLUDED.state, remedy=EXCLUDED.remedy, "
-                "content_json=CASE WHEN EXCLUDED.state IN ('SUPPRESSED','UNRECOVERABLE') THEN NULL ELSE ai_runtime.conversation_generation_withheld.content_json END, "
-                "updated_at=clock_timestamp() WHERE ai_runtime.conversation_generation_withheld.state IN ('HELD','DELIVERED')",
+                "content_json=CASE WHEN EXCLUDED.state IN ('SUPPRESSED','UNRECOVERABLE') THEN NULL ELSE business.conversation_generation_withheld.content_json END, "
+                "updated_at=clock_timestamp() WHERE business.conversation_generation_withheld.state IN ('HELD','DELIVERED')",
                 tenant,
                 relationship,
                 key,

@@ -328,6 +328,11 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
             DateTimeOffset.UtcNow.AddDays(5)
         );
         await SeedRelationshipAsync(tenant, hire, EmploymentRelationshipState.Active);
+        await AppendAsync(
+            tenant,
+            trialRelationship,
+            Fact("business.name", "SAID", new { text = "Sharma Dental" }, "msg:1", Now.AddDays(-1))
+        );
         var (service, _) = EndService(new StatusOwners(new Dictionary<Guid, string>()));
         await using (var context = RelationshipFactory().CreateDbContext())
         {
@@ -370,10 +375,29 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
                 ("r", trialRelationship)
             )
         );
+        // Conversion removes the trial's authority, never the customer's understanding: its facts stay, the mark is RETAINED (not PURGED) and nothing is erased.
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.context_facts WHERE relationship_id = @r",
+                ("r", trialRelationship)
+            )
+        );
+        Assert.Equal(
+            1,
+            await CountAsync(
+                "SELECT count(*) FROM business.trial_retention WHERE trial_relationship_id = @r AND state = 'RETAINED' AND purged_at IS NULL",
+                ("r", trialRelationship)
+            )
+        );
+        // The erase-on-retention setting for converted trials is off unless the Founder sets it: no shipped settings file names it.
+        foreach (var file in new[] { "appsettings.json", "appsettings.Development.json" })
+            Assert.DoesNotContain(
+                "PurgeConvertedTrial",
+                File.ReadAllText(RepositoryPaths.Resolve($"src/business-platform/{file}")),
+                StringComparison.Ordinal
+            );
     }
-
-    // ------------------------------------------------------------------------------------------------------------------------------------
-    // Scenario 4: hire readiness
     // ------------------------------------------------------------------------------------------------------------------------------------
 
     private async Task<OperationalMandateResolverTests.Fixture> HireFixtureAsync(
@@ -872,6 +896,13 @@ public sealed class Wc236DiagConversionAuthorityTests(Wc236DiagConversionFixture
         Assert.Contains("catch (PurchaseNotReadyException)", controller, StringComparison.Ordinal);
         Assert.Contains("PURCHASE_NOT_READY", controller, StringComparison.Ordinal);
         Assert.DoesNotContain("exception.Reasons", controller, StringComparison.Ordinal);
+        // The switch is the Demo-qualification gate: off unless set, and no shipped settings file enables it (enabling follows the qualification procedure in the evidence record).
+        foreach (var file in new[] { "appsettings.json", "appsettings.Development.json" })
+            Assert.DoesNotContain(
+                PurchaseReadinessService.EnabledKey.Split(':')[0],
+                File.ReadAllText(RepositoryPaths.Resolve($"src/business-platform/{file}")),
+                StringComparison.Ordinal
+            );
     }
 
     // R021 readiness-to-activation race: the purchase was ready when the order was made, then the binding was superseded before the activation ran. The money is already captured,

@@ -184,8 +184,12 @@ class FakeBp:
         self.fail: dict[str, Any] = {}
         self.held_after_skill_calls: int | None = None
         self.leases: dict[str, str] = {}
-        self.scope: Any = None
+        self.lease_seq: dict[str, int] = {}
+        self.order: dict[str, dict[int, tuple[str, str]]] = {}
+        self.first_seen: dict[tuple[str, int], float] = {}
+        self.now = 0.0
         self.lease_expired = False
+        self.scope: Any = None
 
     def state(self, op: str, relationship_id: str, **fields: Any) -> dict[str, Any]:
         if self.scope is not None:
@@ -219,18 +223,45 @@ class FakeBp:
         if op == "STOP_STATE":
             return {"stopped": False}
         if op == "TURN_LEASE":
-            # The durable turn lease: granted when free, expired (the test sets `lease_expired`) or already the same holder's; released only by the holder.
-            holder = fields["holder"]
-            current = self.leases.get(relationship_id)
-            if fields.get("release") is True:
-                if current == holder:
-                    del self.leases[relationship_id]
-                return {"released": True}
-            if current is None or current == holder or self.lease_expired:
-                self.leases[relationship_id] = holder
-                return {"granted": True}
-            return {"granted": False}
+            return self._turn_lease(relationship_id, fields)
         raise AssertionError(f"unexpected planner-state op {op}")
+
+    def _turn_lease(self, relationship_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+        """The durable turn order as Business Platform keeps it (TurnOrderState): one lease, each message RUN / DONE / ABANDONED by its acceptance sequence, a later
+        message held behind the one accepted before it until that one is terminal or the grace passed."""
+        holder = fields["holder"]
+        entries = self.order.setdefault(relationship_id, {})
+        current = self.leases.get(relationship_id)
+        if fields.get("release") is True:
+            if current == holder:
+                seq = self.lease_seq.pop(relationship_id, None)
+                if fields.get("terminal", True) and seq:
+                    entries[seq] = ("DONE", holder)
+                del self.leases[relationship_id]
+            return {"released": True}
+        if current is not None and current != holder:
+            if not self.lease_expired:
+                return {"granted": False, "reason": "BusyHolder"}
+            seq = self.lease_seq.pop(relationship_id, None)
+            if seq and entries.get(seq, ("", ""))[0] not in ("DONE", "ABANDONED"):
+                entries[seq] = ("ABANDONED", current)
+            del self.leases[relationship_id]
+            current = None
+        if current == holder:
+            return {"granted": True, "reason": "Granted"}
+        sequence, previous = fields.get("sequence"), fields.get("previousSequence")
+        if sequence is not None:
+            own = entries.get(sequence)
+            if own is None or (own[1] != holder and own[0] == "RUN"):
+                if previous is not None and entries.get(previous, ("", ""))[0] not in ("DONE", "ABANDONED"):
+                    first = self.first_seen.setdefault((relationship_id, sequence), self.now)
+                    if self.now - first < fields.get("graceSeconds", 120):
+                        return {"granted": False, "reason": "BusyEarlier"}
+                    entries[previous] = ("ABANDONED", "")
+                entries[sequence] = ("RUN", holder)
+            self.lease_seq[relationship_id] = sequence
+        self.leases[relationship_id] = holder
+        return {"granted": True, "reason": "Granted"}
 
     def cancel_nudges(self, relationship_id: str) -> int:
         self.cancel_calls += 1

@@ -83,7 +83,7 @@ class Settings(BaseSettings):
     )
     # WC236-R007: an unresolved wallet hold (trial, setup grant) past its expiry moves to UNKNOWN with a reconciliation obligation; it is never released by time.
     WALLET_HOLD_RECONCILIATION_ENABLED: bool = False
-    WALLET_HOLD_RECONCILIATION_GRACE_MINUTES: PositiveInt = 15
+    WALLET_HOLD_RECONCILIATION_GRACE_MINUTES: PositiveInt = 10  # evidence-derived: see the WC-236 batch 2 status note
     OFFERING_ALLOCATION_GRANT_ENABLED: bool = False  # P6.1: a component period opens with its allocation
     WC230_LIFECYCLE_FENCE: bool = False  # WC230-R010: a decided period keeps the rule it was decided under
     WC230_TOPUP_LOTS_ENABLED: bool = False  # WC230-S05: open top-up lots are closed out at termination

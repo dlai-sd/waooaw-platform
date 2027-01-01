@@ -119,7 +119,9 @@ public sealed class Wc236DiagStopReleaseFixture : IAsyncLifetime
         );
         await ExecuteAsync(
             db,
-            "GRANT USAGE, CREATE ON SCHEMA business TO bp_owner;\nBEGIN;\n"
+            "GRANT USAGE, CREATE ON SCHEMA business TO bp_owner;\n"
+                + "GRANT USAGE ON SCHEMA business TO constitutional_app, ai_runtime_app;\n"
+                + "GRANT SELECT ON business.employment_relationships, business.relationship_emergency_stop_latches TO bp_owner;\nBEGIN;\n"
                 + await File.ReadAllTextAsync(
                     RepositoryPaths.Resolve(
                         "infrastructure/postgres/init/99zzzzzzzz-wc236-01-effective-stop-state.sql"
@@ -575,6 +577,130 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
     }
 
     [Fact]
+    public async Task R019_TheRecordFunctionUnderTheApplicationRolesRefusesForeignTenantUnstoppedRelationshipAndStaleOrForeignAuthority()
+    {
+        // The function binds a mutation to the tenant setting, to that tenant's relationship and to the CURRENT stop's evidence (the latch's evidence
+        // id), not to a string alone. Under SET ROLE business_app (the setting is what row-level security reads) and ai_runtime_app (no EXECUTE).
+        var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: true);
+        await using var _ = engine;
+        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: false);
+        await StopAsync(scope);
+        var evidence = (await LatchAsync(scope)).Evidence!.Value.ToString("D");
+        var other = Guid.NewGuid();
+        var never = Guid.NewGuid();
+
+        Assert.Equal("42501", await RecordSqlStateAsync("business_app", other, scope.Tenant, scope.Relationship, "RELEASED", "r", evidence));
+        Assert.Equal("42501", await RecordSqlStateAsync("business_app", other, other, scope.Relationship, "RELEASED", "r", evidence));
+        Assert.Equal("42501", await RecordSqlStateAsync("business_app", scope.Tenant, scope.Tenant, never, "STOPPED", "made-up", null));
+        Assert.Equal("42501", await RecordSqlStateAsync("business_app", scope.Tenant, scope.Tenant, scope.Relationship, "STOPPED", "made-up", null));
+        Assert.Equal("55000", await RecordSqlStateAsync("business_app", scope.Tenant, scope.Tenant, scope.Relationship, "RELEASED", "r", Guid.NewGuid().ToString("D")));
+        Assert.Equal("42501", await RecordSqlStateAsync("ai_runtime_app", scope.Tenant, scope.Tenant, scope.Relationship, "RELEASED", "r", evidence));
+        Assert.Equal(["STOPPED"], await EffectiveStatesAsync(scope));
+
+        Assert.Equal("OK", await RecordSqlStateAsync("business_app", scope.Tenant, scope.Tenant, scope.Relationship, "RELEASED", "r-ok", evidence));
+        Assert.Equal("55000", await RecordSqlStateAsync("business_app", scope.Tenant, scope.Tenant, scope.Relationship, "RELEASED", "r-2", Guid.NewGuid().ToString("D")));
+        Assert.Equal(["STOPPED", "RELEASED"], await EffectiveStatesAsync(scope));
+    }
+
+    // Calls the record function as an application role with the given tenant setting; returns "OK" or the SQLSTATE of the refusal.
+    private async Task<string> RecordSqlStateAsync(
+        string role,
+        Guid setting,
+        Guid tenant,
+        Guid relationship,
+        string state,
+        string authority,
+        string? origin
+    )
+    {
+        await using var connection = new NpgsqlConnection(_db.ConnectionFor());
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        try
+        {
+            await Wc236DiagStopReleaseFixture.ExecuteAsync(connection, $"SET LOCAL ROLE {role}");
+            await using var command = new NpgsqlCommand(
+                "SELECT set_config('app.current_tenant_id', @s, true), business.record_employment_stop_state(@t, @r, @st, @a, @o)",
+                connection,
+                transaction
+            );
+            command.Parameters.AddWithValue("s", setting.ToString("D"));
+            command.Parameters.AddWithValue("t", tenant);
+            command.Parameters.AddWithValue("r", relationship.ToString("D"));
+            command.Parameters.AddWithValue("st", state);
+            command.Parameters.AddWithValue("a", authority);
+            command.Parameters.AddWithValue("o", (object?)origin ?? DBNull.Value);
+            await command.ExecuteScalarAsync();
+            await transaction.CommitAsync();
+            return "OK";
+        }
+        catch (PostgresException exception)
+        {
+            return exception.SqlState;
+        }
+    }
+
+    [Fact]
+    public async Task R019_TheOutboxAfterAStop_SuppressesUndispatchedWork_KeepsDispatchedWorkUncertainNotResent_AndTheReportSaysWhichIsWhich()
+    {
+        // Undispatched (PENDING) rows are suppressed by the stop with SUPPRESSED_BY_STOP and never sent; rows already DISPATCHING or UNRESOLVED were
+        // handed to the provider: a stop cannot recall them, leaves them as they are (reconciled from provider evidence under the original outbox
+        // identity, never resent), and the report counts them apart.
+        var engine = await FakeConstitutionalEngine.StartAsync(temporalPresent: true);
+        await using var _ = engine;
+        var scope = await SeedAsync(EmploymentRelationshipState.Active, engine, inFlightExecution: false);
+        var pending = await SeedOutboxAsync(scope, "PENDING", 1);
+        var dispatching = await SeedOutboxAsync(scope, "DISPATCHING", 2);
+        var unresolved = await SeedOutboxAsync(scope, "UNRESOLVED", 3);
+        await StopAsync(scope);
+        Assert.Equal(("BLOCKED", "SUPPRESSED_BY_STOP"), await OutboxStateAsync(scope, pending));
+        Assert.Equal(("DISPATCHING", null), await OutboxStateAsync(scope, dispatching));
+        Assert.Equal(("UNRESOLVED", null), await OutboxStateAsync(scope, unresolved));
+        await using var db = scope.Conversations.CreateDbContext();
+        var report = await scope.Stop.ApplyStopToOutboxAsync(db, scope.Tenant, scope.Relationship, CancellationToken.None);
+        Assert.Equal(new EmergencyStopOutboxReport(0, 1, 1), report); // idempotent: nothing further to suppress; one dispatching, one uncertain
+    }
+
+    private async Task<Guid> SeedOutboxAsync(Scope scope, string state, long sequence)
+    {
+        // Foreign keys to conversation rows are not the mechanism under test (as for the execution seed above).
+        var seedOptions = new NpgsqlConnectionStringBuilder(_db.ConnectionFor(scope.Tenant))
+        {
+            Options = $"-c app.current_tenant_id={scope.Tenant:D} -c session_replication_role=replica",
+        };
+        await using var seed = new ConversationStoreDbContext(
+            new DbContextOptionsBuilder<ConversationStoreDbContext>().UseNpgsql(seedOptions.ConnectionString).Options
+        );
+        var record = new ConversationOutboxRecord
+        {
+            Environment = scope.Options.Environment,
+            TenantId = scope.Tenant,
+            RelationshipId = scope.Relationship,
+            ConversationId = Guid.NewGuid(),
+            Sequence = sequence,
+            AggregateId = Guid.NewGuid().ToString("D"),
+            OperationFamily = "SEND",
+            IdempotencyKey = Guid.NewGuid(),
+            PayloadDigest = new string('a', 64),
+            PayloadReference = "ref",
+            Purpose = "CONVERSATION",
+            RecipientBindingDigest = new string('b', 64),
+            State = state,
+            AttemptNumber = 1,
+        };
+        seed.ConversationOutbox.Add(record);
+        await seed.SaveChangesAsync();
+        return record.OutboxId;
+    }
+
+    private async Task<(string State, string? Reason)> OutboxStateAsync(Scope scope, Guid outboxId)
+    {
+        await using var db = scope.Conversations.CreateDbContext();
+        var row = await db.ConversationOutbox.AsNoTracking().SingleAsync(value => value.OutboxId == outboxId);
+        return (row.State, row.BlockedReason);
+    }
+
+    [Fact]
     public async Task R019_TheAirLoginSeesTheStopRowUnderRlsAndNoRuntimeLoginCanUpdateOrDeleteTheFenceOrTheEffectiveStateRecord()
     {
         // DESIRED: employment_dispatch_stops grants INSERT/SELECT only and the effective-state record is append-only for everyone (even its owner:
@@ -827,6 +953,18 @@ public sealed class Wc236DiagStopReleasePostgresTests : IClassFixture<Wc236DiagS
             )
         );
         Assert.DoesNotContain("stopFence", worker);
+        // The dispatch decision is one step under the relationship's dispatch lock (the stop's lock), the result is recorded against a re-read of the
+        // effective stop, a stop seen before the send is NOT_SENT (suppressed), never UNKNOWN, and an uncertain send is reconciled, never resent.
+        var service = File.ReadAllText(Path.Combine(RepositoryPaths.Root(), "src/business-platform/Services/WhatsAppOutboxService.cs"));
+        var begin = service[service.IndexOf("public async Task<bool> BeginDispatchAsync(", StringComparison.Ordinal)..];
+        begin = begin[..begin.IndexOf("public async Task HeartbeatAsync(", StringComparison.Ordinal)];
+        var lockAt = begin.IndexOf("LockDispatchAsync", StringComparison.Ordinal);
+        Assert.True(lockAt > 0 && lockAt < begin.IndexOf("IsLatchedAsync", StringComparison.Ordinal));
+        Assert.Contains("StopSuppressedReason", begin);
+        Assert.Contains("stoppedAtResult", service);
+        Assert.Contains("DispatchedBeforeStopSignal", service);
+        Assert.Contains("catch (ConversationStoppedException) when (!lease.ReconciliationRequired)", worker);
+        Assert.Contains("reconciliationRequired =", service); // UNRESOLVED and DISPATCHING leases reconcile; they do not increment the attempt or resend
     }
 
     // A loopback gRPC server that answers only ConstitutionalService.TriggerEmergencyStop.
