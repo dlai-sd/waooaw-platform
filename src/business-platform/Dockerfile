@@ -5,7 +5,7 @@ WORKDIR /src
 COPY src/business-platform/business-platform.csproj .
 COPY src/business-platform/Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/Waooaw.Generated.WbeEmployment.csproj Clients/Generated/EmploymentWbe/src/Waooaw.Generated.WbeEmployment/
 COPY src/business-platform/Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/Waooaw.Generated.DomainEmployment.csproj Clients/Generated/EmploymentDomainAdapter/src/Waooaw.Generated.DomainEmployment/
-RUN dotnet restore --runtime linux-musl-x64
+RUN dotnet restore --runtime linux-musl-x64 -p:DeclaredDataRoot=/declared/
 COPY src/digital-marketing-agent/integration/business-platform/ /digital-marketing-agent/integration/business-platform/
 COPY src/ /declared-src/
 RUN cd /declared-src \

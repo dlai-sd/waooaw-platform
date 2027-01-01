@@ -836,6 +836,16 @@ resource "azurerm_role_assignment" "professional_runtime_bp_secret" {
   principal_id         = azurerm_user_assigned_identity.member["professional-runtime"].principal_id
 }
 
+# WC-235 R008: the billing engine refuses its ops routes without X-Ops-Token, and the Business Platform sends that header
+# only when BillingEngine:OpsAuthToken is set. Read access to this one secret, for this one identity, in this environment's vault.
+resource "azurerm_role_assignment" "business_platform_billing_ops_secret" {
+  count = var.workload_enabled ? 1 : 0
+
+  scope                = var.key_vault_secret_resource_ids["billing-engine"]
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.member["business-platform"].principal_id
+}
+
 resource "azurerm_role_assignment" "workload_trust_secret" {
   for_each             = var.workload_enabled ? local.workload_trust_secret_resource_ids : {}
   scope                = each.value
@@ -1400,6 +1410,15 @@ resource "azurerm_container_app" "member" {
   }
 
   dynamic "secret" {
+    for_each = each.key == "business-platform" ? [1] : []
+    content {
+      name                = "billing-ops-credential"
+      identity            = azurerm_user_assigned_identity.member[each.key].id
+      key_vault_secret_id = var.key_vault_secret_uris["billing-engine"]
+    }
+  }
+
+  dynamic "secret" {
     for_each = each.key == "professional-runtime" ? [1] : []
     content {
       name                = "bp-service-credential"
@@ -1455,6 +1474,14 @@ resource "azurerm_container_app" "member" {
         content {
           name  = env.value
           value = azurerm_user_assigned_identity.member[each.key].client_id
+        }
+      }
+
+      dynamic "env" {
+        for_each = each.key == "business-platform" ? [1] : []
+        content {
+          name        = "BillingEngine__OpsAuthToken"
+          secret_name = "billing-ops-credential"
         }
       }
 
@@ -1710,6 +1737,7 @@ resource "azurerm_container_app" "member" {
   depends_on = [
     azurerm_role_assignment.member_secret,
     azurerm_role_assignment.professional_runtime_bp_secret,
+    azurerm_role_assignment.business_platform_billing_ops_secret,
     azurerm_role_assignment.identity_reader_secret,
     azurerm_role_assignment.identity_hmac_secret,
     azurerm_role_assignment.workload_trust_secret,
